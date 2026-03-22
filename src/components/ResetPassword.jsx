@@ -1,10 +1,6 @@
-"use client"
-
 import { useState, useEffect } from "react"
-import { TextField, Snackbar, Alert, CircularProgress } from "@mui/material"
-import { LockReset, Visibility, VisibilityOff, Security, CheckCircle } from "@mui/icons-material"
 import axios from "axios"
-import { useLocation, useNavigate } from "react-router-dom"
+import { useLocation, useNavigate, Link } from "react-router-dom"
 
 function ResetPassword() {
   const location = useLocation()
@@ -14,22 +10,9 @@ function ResetPassword() {
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" })
+  const [error, setError] = useState("")
+  const [success, setSuccess] = useState("")
   const [token, setToken] = useState("")
-
-  // Floating particles animation
-  const particles = Array.from({ length: 20 }, (_, i) => (
-    <div
-      key={i}
-      className="absolute w-2 h-2 bg-blue-400 rounded-full opacity-20 animate-pulse"
-      style={{
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        animationDelay: `${Math.random() * 3}s`,
-        animationDuration: `${3 + Math.random() * 2}s`,
-      }}
-    />
-  ))
 
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search)
@@ -37,219 +20,127 @@ function ResetPassword() {
     if (tokenFromURL) {
       setToken(tokenFromURL)
     } else {
-      setSnackbar({ open: true, message: "Invalid or missing token!", severity: "error" })
+      setError("Invalid or missing protocol token.")
     }
   }, [location.search])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (newPassword !== confirmPassword) {
-      setSnackbar({ open: true, message: "Passwords do not match!", severity: "warning" })
+      setError("Security keys do not match.")
       return
     }
 
     setLoading(true)
+    setError("")
+    setSuccess("")
 
     try {
       await axios.post(`${import.meta.env.VITE_API_BASE_URL}/api/auth/reset-password`, { token, newPassword })
-      setSnackbar({ open: true, message: "Password reset successful!", severity: "success" })
-
-      setTimeout(() => {
-        navigate("/login")
-      }, 1500)
+      setSuccess("Security key updated. Redirecting to entry point...")
+      setTimeout(() => navigate("/login"), 1500)
     } catch (error) {
-      setSnackbar({
-        open: true,
-        message: error.response?.data?.message || "Failed to reset password",
-        severity: "error",
-      })
+      setError(error.response?.data?.message || "Failed to update security key.")
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
   }
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Animated Background */}
-      <div className="absolute inset-0 overflow-hidden">
-        {particles}
-        <div className="absolute top-0 left-0 w-96 h-96 bg-gradient-to-r from-blue-400 to-purple-400 rounded-full opacity-10 blur-3xl animate-pulse" />
-        <div
-          className="absolute bottom-0 right-0 w-80 h-80 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full opacity-10 blur-3xl animate-pulse"
-          style={{ animationDelay: "1s" }}
-        />
-        <div
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-r from-cyan-400 to-blue-400 rounded-full opacity-5 blur-3xl animate-pulse"
-          style={{ animationDelay: "2s" }}
-        />
-      </div>
-
-      {/* Main Card */}
-      <div className="relative z-10 w-full max-w-md">
-        <div className="bg-white/80 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-8 hover:shadow-3xl transition-all duration-500">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
-              <LockReset className="text-white text-3xl" />
-            </div>
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-3">
-              Reset Password
-            </h2>
-            <p className="text-gray-600 text-lg">Create a new secure password for your account</p>
+    <div className="min-h-[calc(100vh-80px)] flex items-center justify-center p-8 relative overflow-hidden font-body bg-[#0c0e10]">
+      {/* Background Elements */}
+      <div className="noise-overlay"></div>
+      <div className="radial-orb-tl opacity-50"></div>
+      <div className="radial-orb-br opacity-50"></div>
+      
+      <div className="ceramic-card w-full max-w-[480px] p-12 rounded-[40px] relative z-10 flex flex-col items-center gap-10 shadow-[0_40px_100px_rgba(0,0,0,0.4)]">
+        
+        {/* Header */}
+        <div className="text-center space-y-3 w-full">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center mx-auto mb-6 shadow-lg shadow-primary/20">
+            <span className="material-symbols-outlined text-white text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>lock_reset</span>
           </div>
+          <h1 className="font-headline font-extrabold text-4xl text-white tracking-tight text-center">Update Secret</h1>
+          <p className="text-slate-500 font-light text-sm tracking-wide text-center">Establish a new secure key for your account.</p>
+        </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* New Password Field */}
-            <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="relative bg-white/70 backdrop-blur-sm border border-gray-200/50 rounded-2xl p-1 hover:border-blue-300/50 transition-all duration-300">
-                <div className="flex items-center gap-3 px-4 py-3">
-                  <Security className="text-blue-500 text-xl" />
-                  <TextField
-                    label="New Password"
-                    type={showPassword ? "text" : "password"}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    required
-                    fullWidth
-                    variant="standard"
-                    InputProps={{
-                      disableUnderline: true,
-                      endAdornment: (
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="text-gray-500 hover:text-blue-500 transition-colors duration-200"
-                        >
-                          {showPassword ? <VisibilityOff /> : <Visibility />}
-                        </button>
-                      ),
-                    }}
-                    sx={{
-                      "& .MuiInputLabel-root": {
-                        color: "#6b7280",
-                        "&.Mui-focused": {
-                          color: "#3b82f6",
-                        },
-                      },
-                      "& .MuiInput-root": {
-                        fontSize: "1.1rem",
-                        color: "#374151",
-                      },
-                    }}
-                  />
-                </div>
+        {/* Status Messages */}
+        {error && (
+          <div className="w-full p-4 rounded-xl bg-red-400/10 border border-red-400/20 text-red-400 text-xs font-label uppercase tracking-widest text-center animate-shake">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div className="w-full p-4 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-label uppercase tracking-widest text-center">
+            {success}
+          </div>
+        )}
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="w-full space-y-8">
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="font-label text-[10px] uppercase tracking-[0.2em] text-slate-500 ml-1">New Secret</label>
+              <div className="relative group">
+                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-xl transition-colors group-focus-within:text-primary">lock</span>
+                <input 
+                  type={showPassword ? "text" : "password"} 
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  required
+                  className="w-full bg-[#111315] border border-white/5 rounded-2xl py-4 pl-12 pr-12 text-white placeholder:text-slate-700 focus:outline-none focus:border-primary/50 transition-all focus:shadow-[0_0_20px_rgba(127,241,222,0.1)]"
+                />
+                <button 
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-white transition-colors"
+                >
+                  <span className="material-symbols-outlined text-lg">{showPassword ? 'visibility_off' : 'visibility'}</span>
+                </button>
               </div>
             </div>
 
-            {/* Confirm Password Field */}
-            <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="relative bg-white/70 backdrop-blur-sm border border-gray-200/50 rounded-2xl p-1 hover:border-purple-300/50 transition-all duration-300">
-                <div className="flex items-center gap-3 px-4 py-3">
-                  <CheckCircle className="text-purple-500 text-xl" />
-                  <TextField
-                    label="Confirm Password"
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                    fullWidth
-                    variant="standard"
-                    InputProps={{
-                      disableUnderline: true,
-                      endAdornment: (
-                        <button
-                          type="button"
-                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="text-gray-500 hover:text-purple-500 transition-colors duration-200"
-                        >
-                          {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
-                        </button>
-                      ),
-                    }}
-                    sx={{
-                      "& .MuiInputLabel-root": {
-                        color: "#6b7280",
-                        "&.Mui-focused": {
-                          color: "#8b5cf6",
-                        },
-                      },
-                      "& .MuiInput-root": {
-                        fontSize: "1.1rem",
-                        color: "#374151",
-                      },
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <div className="pt-4">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-3 text-lg"
-              >
-                {loading ? (
-                  <>
-                    <CircularProgress size={24} color="inherit" />
-                    <span>Resetting Password...</span>
-                  </>
-                ) : (
-                  <>
-                    <LockReset />
-                    <span>Reset Password</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-
-          {/* Security Note */}
-          <div className="mt-8 p-4 bg-blue-50/50 backdrop-blur-sm border border-blue-200/30 rounded-2xl">
-            <div className="flex items-center gap-3">
-              <Security className="text-blue-500 text-xl" />
-              <div>
-                <p className="text-sm font-medium text-blue-800">Security Tip</p>
-                <p className="text-xs text-blue-600">
-                  Use a strong password with at least 8 characters, including letters, numbers, and symbols.
-                </p>
+            <div className="space-y-2">
+              <label className="font-label text-[10px] uppercase tracking-[0.2em] text-slate-500 ml-1">Confirm Secret</label>
+              <div className="relative group">
+                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-xl transition-colors group-focus-within:text-primary">check_circle</span>
+                <input 
+                  type={showConfirmPassword ? "text" : "password"} 
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  required
+                  className="w-full bg-[#111315] border border-white/5 rounded-2xl py-4 pl-12 pr-12 text-white placeholder:text-slate-700 focus:outline-none focus:border-primary/50 transition-all focus:shadow-[0_0_20px_rgba(127,241,222,0.1)]"
+                />
+                <button 
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-white transition-colors"
+                >
+                  <span className="material-symbols-outlined text-lg">{showConfirmPassword ? 'visibility_off' : 'visibility'}</span>
+                </button>
               </div>
             </div>
           </div>
+
+          <button 
+            type="submit" 
+            disabled={loading}
+            className="w-full polished-resin py-5 rounded-2xl text-on-primary-fixed font-headline font-bold text-lg hover:shadow-[0_0_30px_rgba(127,241,222,0.3)] transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:grayscale"
+          >
+            {loading ? "Updating Secret..." : "Finalize Key Reset"}
+          </button>
+        </form>
+
+        {/* Footer */}
+        <div className="text-center pt-2 border-t border-white/5 w-full">
+          <p className="text-slate-600 text-[10px] font-label uppercase tracking-widest leading-relaxed">
+            Automatic session extraction active. <br/>
+            Security Level: Class-A Decentralized
+          </p>
         </div>
       </div>
-
-      {/* Snackbar */}
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={4000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert
-          onClose={() => setSnackbar({ ...snackbar, open: false })}
-          severity={snackbar.severity}
-          sx={{
-            width: "100%",
-            borderRadius: "16px",
-            backdropFilter: "blur(10px)",
-            backgroundColor:
-              snackbar.severity === "success"
-                ? "rgba(34, 197, 94, 0.9)"
-                : snackbar.severity === "error"
-                  ? "rgba(239, 68, 68, 0.9)"
-                  : "rgba(245, 158, 11, 0.9)",
-            color: "white",
-            fontWeight: "bold",
-          }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
     </div>
   )
 }

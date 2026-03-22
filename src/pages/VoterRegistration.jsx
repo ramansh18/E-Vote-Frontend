@@ -1,25 +1,13 @@
-"use client"
-
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useSelector } from "react-redux"
 import axios from "axios"
-import {
-  TextField,
-  Button,
-  CardContent,
-  Typography,
-  FormControlLabel,
-  Checkbox,
-  CircularProgress,
-  IconButton,
-  Snackbar,
-  Alert,
-  Box,
-  InputAdornment,
-  Paper,
-} from "@mui/material"
-import { ArrowBack, Person, Cake, Wc, HowToVote, Security, CheckCircle, Edit, AccountCircle } from "@mui/icons-material"
+
+const Icon = ({ name, className = "" }) => (
+  <span className={`material-symbols-outlined ${className}`} style={{ fontSize: 'inherit' }}>
+    {name}
+  </span>
+)
 
 export default function VoterRegistration() {
   const [userData, setUserData] = useState({ name: "", age: "", gender: "" })
@@ -144,321 +132,224 @@ export default function VoterRegistration() {
 
   if (loading) {
     return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
+      <div className="min-h-screen bg-surface flex items-center justify-center relative overflow-hidden">
+        <div className="noise-overlay" />
+        <div className="radial-orb-tl" />
+        <div className="radial-orb-br" />
+        <div className="text-center relative z-10 transition-all duration-1000 animate-pulse">
+          <div className="w-24 h-24 mx-auto mb-8 polished-resin rounded-[32px] flex items-center justify-center shadow-2xl animate-spin-slow">
+            <Icon name="how_to_vote" className="text-on-primary text-5xl" />
+          </div>
+          <h2 className="text-xl font-label text-primary tracking-[0.2em] uppercase font-bold">
+            Verifying Identity...
+          </h2>
         </div>
-
-        <Box className="relative z-10 flex justify-center items-center min-h-screen">
-          <Box className="flex items-center space-x-3">
-            <CircularProgress size={40} sx={{ color: "#3b82f6" }} />
-            <Typography variant="h6" className="text-gray-700">
-              Loading your profile...
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+      </div>
     )
   }
 
   return (
-    <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-400/10 to-pink-400/10 rounded-full blur-3xl animate-bounce"></div>
-      </div>
-
-      {/* Floating particles */}
-      <div className="absolute inset-0">
-        {[...Array(15)].map((_, i) => (
+    <div className="min-h-screen bg-surface text-on-surface relative overflow-hidden font-body selection:bg-primary/30">
+      {/* Background Decor */}
+      <div className="noise-overlay" />
+      <div className="radial-orb-tl" />
+      <div className="radial-orb-br" />
+      <div className="particle-field">
+        {[...Array(12)].map((_, i) => (
           <div
             key={i}
-            className="absolute w-2 h-2 bg-blue-400/30 rounded-full animate-ping"
+            className="particle w-1 h-1"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
+              animationDuration: `${10 + Math.random() * 15}s`,
+              animationDelay: `${-Math.random() * 15}s`,
             }}
-          ></div>
+          />
         ))}
       </div>
 
-      <Box className="relative z-10 flex justify-center items-center min-h-screen py-8 px-4">
-        <Paper
-          elevation={24}
-          className="w-full max-w-lg"
-          sx={{
-            borderRadius: 4,
-            background: "linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8))",
-            backdropFilter: "blur(20px)",
-            border: "1px solid rgba(255,255,255,0.2)",
-            overflow: "hidden",
-          }}
-        >
-          {/* Header with gradient */}
-          <Box
-            sx={{
-              background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-              p: 3,
-              position: "relative",
-            }}
-          >
-            <Box className="flex items-center space-x-4">
-              <IconButton
-                onClick={() => navigate("/profile")}
-                sx={{
-                  color: "white",
-                  backgroundColor: "rgba(255,255,255,0.2)",
-                  backdropFilter: "blur(10px)",
-                  "&:hover": {
-                    backgroundColor: "rgba(255,255,255,0.3)",
-                    transform: "scale(1.1)",
-                  },
-                  transition: "all 0.3s ease",
-                }}
-              >
-                <ArrowBack />
-              </IconButton>
-              <Box>
-                <Typography variant="h5" className="font-bold text-white mb-1">
-                  Voter Registration
-                </Typography>
-                <Typography variant="body2" className="text-blue-100">
-                  Confirm your details and register to vote
-                </Typography>
-              </Box>
-            </Box>
+      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-6 py-12">
+        {/* Header Section */}
+        <header className="text-center mb-12">
+          <div className="inline-flex items-center gap-3 mb-6">
+            <button 
+              onClick={() => navigate("/profile")}
+              className="w-10 h-10 rounded-xl border border-white/10 flex items-center justify-center hover:bg-white/5 transition-all text-on-surface-variant group"
+            >
+              <Icon name="arrow_back" className="group-hover:-translate-x-1 transition-transform" />
+            </button>
+            <div className="w-10 h-10 polished-resin rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
+              <Icon name="how_to_vote" className="text-on-primary text-2xl" />
+            </div>
+            <span className="font-label text-primary tracking-widest text-sm font-bold uppercase">
+              Eligibility Activation
+            </span>
+          </div>
+          <h1 className="text-5xl font-headline font-extrabold tracking-tighter mb-4">
+            Activate Your <span className="text-gradient">Voter Vector</span>
+          </h1>
+          <p className="text-on-surface-variant max-w-lg mx-auto text-lg opacity-80 leading-relaxed">
+            Finalize your registration to participate in the upcoming decentralized governance cycles.
+          </p>
+        </header>
 
-            {/* Decorative elements */}
-            <Box className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></Box>
-            <Box className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></Box>
-          </Box>
-
-          <CardContent sx={{ p: 4 }}>
-            <Box className="space-y-8">
-              {/* Profile Section */}
-              <Box className="p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200">
-                <Box className="flex items-center space-x-2 mb-3">
-                  <Person className="text-blue-500" />
-                  <Typography variant="subtitle1" className="font-semibold text-blue-800">
-                    Personal Information
-                  </Typography>
-                </Box>
-                <Typography variant="body2" className="text-blue-700">
-                  Please verify your details below before registering
-                </Typography>
-              </Box>
-
-              {/* Form Fields - Read Only with proper spacing */}
-              <Box className="space-y-3">
-                <div >
-                  <TextField
-                  label="Full Name"
-                  fullWidth
-                  value={userData.name || ""}
-                  InputProps={{
-                    readOnly: true,
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Person className="text-gray-400" />
-                      </InputAdornment>
-                    ),
-                  }}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: 3,
-                      backgroundColor: "rgba(248, 250, 252, 0.8)",
-                      "& fieldset": {
-                        borderColor: userData.name ? "#e2e8f0" : "#fbbf24",
-                      },
-                    },
-                  }}
-                  error={!userData.name}
-                  helperText={!userData.name ? "This field is required" : ""}
-                />
+        {/* Main Interface */}
+        <div className="ceramic-card w-full max-w-xl rounded-[40px] overflow-hidden shadow-2xl relative">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-primary/40 to-primary/20" />
+          
+          <div className="p-8 md:p-10">
+            <div className="space-y-10">
+              {/* Identity verification block */}
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-label text-xs tracking-[0.2em] font-black uppercase text-on-surface-variant opacity-60">
+                    Sovereign Credentials
+                  </h3>
+                  {hasEmptyFields() && (
+                    <span className="flex items-center gap-1.5 px-3 py-1 bg-secondary/10 text-secondary border border-secondary/20 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                      <Icon name="warning" className="text-[14px]" /> Incomplete
+                    </span>
+                  )}
                 </div>
 
-                <div>
-                  <TextField
-                  label="Age"
-                  fullWidth
-                  value={userData.age || ""}
-                  InputProps={{
-                    readOnly: true,
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Cake className="text-gray-400" />
-                      </InputAdornment>
-                    ),
-                  }}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: 3,
-                      backgroundColor: "rgba(248, 250, 252, 0.8)",
-                      "& fieldset": {
-                        borderColor: userData.age ? "#e2e8f0" : "#fbbf24",
-                      },
-                    },
-                  }}
-                  error={!userData.age}
-                  helperText={!userData.age ? "This field is required" : ""}
-                />
+                <div className="space-y-4">
+                  {/* Name Display */}
+                  <div className="flex items-center justify-between p-5 bg-surface-container-highest/30 rounded-2xl border border-white/5 group transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                        <Icon name="person" />
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-widest text-on-surface-variant opacity-60 font-bold mb-0.5">Full Name</div>
+                        <div className={`font-headline font-bold text-lg ${!userData.name ? 'text-secondary/60 italic' : ''}`}>
+                          {userData.name || "Required"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Age Display */}
+                  <div className="flex items-center justify-between p-5 bg-surface-container-highest/30 rounded-2xl border border-white/5 group transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                        <Icon name="cake" />
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-widest text-on-surface-variant opacity-60 font-bold mb-0.5">Calculated Age</div>
+                        <div className={`font-label font-bold text-lg ${!userData.age ? 'text-secondary/60 italic' : ''}`}>
+                          {userData.age || "Required"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Gender Display */}
+                  <div className="flex items-center justify-between p-5 bg-surface-container-highest/30 rounded-2xl border border-white/5 group transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                        <Icon name="wc" />
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-widest text-on-surface-variant opacity-60 font-bold mb-0.5">Gender Spectrum</div>
+                        <div className={`font-headline font-bold text-lg ${!userData.gender ? 'text-secondary/60 italic' : ''}`}>
+                          {getGenderDisplayValue(userData.gender) || "Required"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div>
-                  <TextField
-                  label="Gender"
-                  fullWidth
-                  value={getGenderDisplayValue(userData.gender) || ""}
-                  InputProps={{
-                    readOnly: true,
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Wc className="text-gray-400" />
-                      </InputAdornment>
-                    ),
-                  }}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: 3,
-                      backgroundColor: "rgba(248, 250, 252, 0.8)",
-                      "& fieldset": {
-                        borderColor: userData.gender ? "#e2e8f0" : "#fbbf24",
-                      },
-                    },
-                  }}
-                  error={!userData.gender}
-                  helperText={!userData.gender ? "This field is required" : ""}
-                />
-                </div>
-              </Box>
+                {hasEmptyFields() && (
+                  <button 
+                    onClick={handleGoToProfile}
+                    className="w-full flex items-center justify-center gap-3 p-4 bg-secondary/5 border border-secondary/20 rounded-2xl text-secondary font-label text-xs font-bold uppercase tracking-widest hover:bg-secondary/10 transition-all group"
+                  >
+                    <Icon name="edit" className="text-sm group-hover:rotate-12 transition-transform" />
+                    Complete Profile to Continue
+                  </button>
+                )}
+              </div>
 
-              {/* Go to Profile Button - Shows when fields are empty */}
-              {showEditButton && hasEmptyFields() && (
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  onClick={handleGoToProfile}
-                  startIcon={<AccountCircle />}
-                  className="group transition-all duration-300"
-                  sx={{
-                    py: 2.5,
-                    borderRadius: 3,
-                    borderColor: "#f59e0b",
-                    color: "#f59e0b",
-                    fontWeight: 600,
-                    textTransform: "none",
-                    backgroundColor: "rgba(245, 158, 11, 0.05)",
-                    "&:hover": {
-                      borderColor: "#d97706",
-                      backgroundColor: "rgba(245, 158, 11, 0.1)",
-                      transform: "translateY(-2px)",
-                      boxShadow: "0 8px 25px rgba(245, 158, 11, 0.15)",
-                    },
-                  }}
-                >
-                  Go to Profile to Complete Information
-                </Button>
-              )}
-
-              {/* Confirmation Checkbox */}
-              <Box className="p-4 rounded-xl bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200">
-                <FormControlLabel
-                  control={
-                    <Checkbox
+              {/* Declaration Checkbox */}
+              <div className={`p-6 bg-surface-container-low rounded-3xl border transition-all duration-500 ${isConfirmed ? 'border-primary/30 ring-4 ring-primary/5' : 'border-white/5'}`}>
+                <label className="flex items-start gap-4 cursor-pointer select-none">
+                  <div className="relative mt-1">
+                    <input 
+                      type="checkbox" 
+                      className="peer sr-only"
                       checked={isConfirmed}
                       onChange={(e) => setIsConfirmed(e.target.checked)}
-                      sx={{
-                        color: "#10b981",
-                        "&.Mui-checked": {
-                          color: "#059669",
-                        },
-                      }}
                     />
-                  }
-                  label={
-                    <Box className="flex items-center space-x-2">
-                      <CheckCircle className="text-green-500 text-sm" />
-                      <Typography variant="body2" className="text-green-800 font-medium">
-                        I confirm that the above details are correct
-                      </Typography>
-                    </Box>
-                  }
-                />
-              </Box>
+                    <div className="w-6 h-6 border-2 border-white/20 rounded-lg peer-checked:bg-primary peer-checked:border-primary transition-all flex items-center justify-center">
+                      <Icon name="check" className="text-on-primary text-lg opacity-0 peer-checked:opacity-100 scale-50 peer-checked:scale-100 transition-all transition-delay-100" />
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="font-headline font-bold text-sm mb-1">Confirmation of Integrity</h4>
+                    <p className="text-xs text-on-surface-variant opacity-60 leading-relaxed">
+                      I solemnly attest that the provided identity data is accurate and belongs to my sovereign entity. I understand that registration is permanent for the current cycle.
+                    </p>
+                  </div>
+                </label>
+              </div>
 
-              {/* Register Button */}
-              <Button
+              {/* Action Button */}
+              <button
                 fullWidth
-                variant="contained"
                 onClick={handleRegister}
-                disabled={!isConfirmed || registering}
-                startIcon={registering ? <CircularProgress size={16} /> : <HowToVote />}
-                className="group transition-all duration-300"
-                sx={{
-                  py: 3,
-                  fontSize: 16,
-                  fontWeight: 700,
-                  borderRadius: 3,
-                  textTransform: "none",
-                  background: "linear-gradient(135deg, #10b981, #059669)",
-                  boxShadow: "0 8px 32px rgba(16, 185, 129, 0.3)",
-                  "&:hover": {
-                    background: "linear-gradient(135deg, #059669, #047857)",
-                    boxShadow: "0 12px 40px rgba(16, 185, 129, 0.4)",
-                    transform: "translateY(-2px) scale(1.02)",
-                  },
-                  "&:disabled": {
-                    background: "linear-gradient(135deg, #9ca3af, #6b7280)",
-                  },
-                }}
+                disabled={!isConfirmed || registering || hasEmptyFields()}
+                className="w-full polished-resin py-5 rounded-[24px] font-label text-sm font-black uppercase tracking-[0.2em] text-on-primary shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-40 disabled:scale-100 flex items-center justify-center gap-3"
               >
-                {registering ? "Registering..." : "Register as Voter"}
-              </Button>
+                {registering ? (
+                   <>
+                    <div className="w-5 h-5 border-2 border-on-primary/30 border-t-on-primary rounded-full animate-spin" />
+                    <span>SEALING REGISTRATION...</span>
+                   </>
+                ) : (
+                  <>
+                    <Icon name="verified_user" className="text-xl" />
+                    <span>FINALIZE ACTIVATION</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
 
-              {/* Warning Message for Empty Fields */}
-              {hasEmptyFields() && (
-                <Box className="p-4 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200">
-                  <Box className="flex items-center space-x-2">
-                    <Edit className="text-amber-500 text-sm" />
-                    <Typography variant="body2" className="text-amber-800 font-medium">
-                      Some required fields are missing. Please complete your profile first.
-                    </Typography>
-                  </Box>
-                </Box>
-              )}
+        {/* Help Tip */}
+        <div className="mt-12 flex items-center gap-4 text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity">
+          <Icon name="shield" fontSize="small" />
+          <span className="font-label text-[10px] tracking-widest uppercase font-bold">
+            Encrypted with 256-bit Spatial Governance Protocol
+          </span>
+        </div>
+      </div>
 
-              
-            </Box>
-          </CardContent>
-        </Paper>
-      </Box>
+      {/* Snackbar / Notifications */}
+      {snackbar.open && (
+        <div className="fixed top-10 left-1/2 -translate-x-1/2 z-[100] animate-bounce-in">
+          <div className={`ceramic-card px-8 py-4 rounded-[20px] flex items-center gap-4 shadow-2xl border ${
+            snackbar.severity === 'error' ? 'border-secondary/20 bg-secondary/10' : 'border-primary/20 bg-primary/10'
+          }`}>
+            <Icon name={snackbar.severity === 'error' ? 'error' : 'check_circle'} className={snackbar.severity === 'error' ? 'text-secondary' : 'text-primary'} />
+            <span className="font-label text-xs font-bold uppercase tracking-[0.1em]">{snackbar.message}</span>
+            <button onClick={handleCloseSnackbar}>
+              <Icon name="close" className="text-sm opacity-50 hover:opacity-100" />
+            </button>
+          </div>
+        </div>
+      )}
 
-      {/* Snackbar for notifications */}
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={4000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbar.severity}
-          variant="filled"
-          sx={{
-            width: "100%",
-            borderRadius: 2,
-            fontWeight: 500,
-          }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </Box>
+      {/* Footer Branding */}
+      <footer className="max-w-xl mx-auto px-6 py-12 border-t border-white/5 flex flex-col justify-center items-center gap-6 relative z-10 opacity-30">
+        <div className="flex items-center gap-3">
+          <div className="w-6 h-6 polished-resin rounded-md" />
+          <span className="font-label text-[9px] tracking-[0.3em] font-black uppercase">
+            E-Vote Decentrallized Node
+          </span>
+        </div>
+      </footer>
+    </div>
   )
 }

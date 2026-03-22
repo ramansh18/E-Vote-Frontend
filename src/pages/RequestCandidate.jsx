@@ -1,48 +1,12 @@
-"use client";
-
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
-import {
-  TextField,
-  Button,
-  MenuItem,
-  Select,
-  InputLabel,
-  FormControl,
-  Snackbar,
-  Alert,
-  Typography,
-  CardContent,
-  Chip,
-  IconButton,
-  Fade,
-  Grow,
-  CircularProgress,
-  Box,
-  InputAdornment,
-  Paper,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  DialogContentText,
-  Avatar
-} from "@mui/material";
-import {
-  Campaign as CampaignIcon,
-  Delete as DeleteIcon,
-  HowToVote as VoteIcon,
-  Person as PersonIcon,
-  CheckCircle as CheckCircleIcon,
-  Error as ErrorIcon,
-  Pending as PendingIcon,
-  Groups as GroupsIcon,
-  CalendarToday as CalendarIcon,
-  Security as SecurityIcon,
-  CloudUpload as CloudUploadIcon,
-  Close as CloseIcon,
-} from "@mui/icons-material";
 import { useSelector } from "react-redux";
+
+const Icon = ({ name, className = "" }) => (
+  <span className={`material-symbols-outlined ${className}`} style={{ fontSize: 'inherit' }}>
+    {name}
+  </span>
+)
 
 const RequestCandidate = () => {
   const [party, setParty] = useState("");
@@ -332,899 +296,384 @@ const RequestCandidate = () => {
 
   if (loading) {
     return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
+      <div className="min-h-screen bg-surface flex items-center justify-center relative overflow-hidden">
+        <div className="noise-overlay" />
+        <div className="radial-orb-tl" />
+        <div className="radial-orb-br" />
+        <div className="text-center relative z-10 transition-all duration-1000 animate-pulse">
+          <div className="w-24 h-24 mx-auto mb-8 polished-resin rounded-[32px] flex items-center justify-center shadow-2xl animate-spin-slow">
+            <Icon name="campaign" className="text-on-primary text-5xl" />
+          </div>
+          <h2 className="text-xl font-label text-primary tracking-[0.2em] uppercase font-bold">
+            Synchronizing Portal...
+          </h2>
         </div>
-
-        <Box className="relative z-10 flex justify-center items-center min-h-screen">
-          <Box className="text-center">
-            <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center animate-pulse shadow-2xl">
-              <CampaignIcon className="text-white text-4xl" />
-            </Box>
-            <Typography variant="h5" className="text-gray-700 mb-2">
-              Loading Candidate Portal...
-            </Typography>
-            <CircularProgress size={40} sx={{ color: "#3b82f6" }} />
-          </Box>
-        </Box>
-      </Box>
+      </div>
     );
   }
 
   return (
-    <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-400/10 to-pink-400/10 rounded-full blur-3xl animate-bounce"></div>
-      </div>
-
-      {/* Floating particles */}
-      <div className="absolute inset-0">
+    <div className="min-h-screen bg-surface text-on-surface relative overflow-hidden font-body selection:bg-primary/30">
+      {/* Background Decor */}
+      <div className="noise-overlay" />
+      <div className="radial-orb-tl" />
+      <div className="radial-orb-br" />
+      <div className="particle-field">
         {[...Array(20)].map((_, i) => (
           <div
             key={i}
-            className="absolute w-2 h-2 bg-blue-400/30 rounded-full animate-ping"
+            className="particle w-1 h-1"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
+              animationDuration: `${12 + Math.random() * 18}s`,
+              animationDelay: `${-Math.random() * 18}s`,
             }}
-          ></div>
+          />
         ))}
       </div>
 
-      <Box className="relative z-10">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <Fade in timeout={1000}>
-            <div>
-              {/* Hero Section */}
-              <Box className="text-center mb-12">
-                <Box className="flex justify-center mb-6">
-                  <Box className="relative">
-                    <Box className="w-20 h-20 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center shadow-2xl">
-                      <CampaignIcon className="text-white text-4xl" />
-                    </Box>
-                    <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-green-400 to-blue-500 rounded-full animate-ping"></div>
-                  </Box>
-                </Box>
-                <Typography
-                  variant="h2"
-                  className="font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-4"
-                >
-                  Candidate Portal
-                </Typography>
-              </Box>
+      <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
+        {/* Header Section */}
+        <header className="text-center mb-16">
+          <div className="inline-flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 polished-resin rounded-2xl flex items-center justify-center shadow-2xl shadow-primary/20 animate-pulse">
+              <Icon name="campaign" className="text-on-primary text-3xl" />
+            </div>
+            <span className="font-label text-primary tracking-[0.3em] text-sm font-black uppercase">
+              Candidate Protocol
+            </span>
+          </div>
+          <h1 className="text-6xl font-headline font-extrabold tracking-tighter mb-4">
+            Ascend to <span className="text-gradient">Governance</span>
+          </h1>
+          <p className="text-on-surface-variant max-w-2xl mx-auto text-lg opacity-80 leading-relaxed">
+            Submit your candidacy request to participate in upcoming election cycles. Your proposal will be verified by the decentralized council.
+          </p>
+        </header>
 
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-                {/* Registration Form */}
-                <Grow in timeout={800}>
-                  <Paper
-                    elevation={24}
-                    sx={{
-                      borderRadius: 4,
-                      background:
-                        "linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8))",
-                      backdropFilter: "blur(20px)",
-                      border: "1px solid rgba(255,255,255,0.2)",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {/* Form Header */}
-                    <Box
-                      sx={{
-                        background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                        p: 4,
-                        position: "relative",
-                      }}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-12">
+          {/* Submission Form Column */}
+          <section className="space-y-8">
+            <div className="flex items-center gap-3 mb-2 px-2">
+              <Icon name="edit_document" className="text-primary" />
+              <h2 className="font-label text-xs tracking-[0.2em] font-black uppercase text-on-surface-variant opacity-60">
+                Candidacy Proposal
+              </h2>
+            </div>
+            
+            <div className="ceramic-card rounded-[40px] overflow-hidden shadow-2xl relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-primary/40 to-primary/20" />
+              
+              <form onSubmit={handleSubmit} className="p-8 md:p-10 space-y-8">
+                {/* Select Election */}
+                <div className="space-y-3">
+                  <label className="font-label text-[10px] tracking-[0.2em] uppercase font-bold text-on-surface-variant opacity-60 flex items-center gap-2">
+                    <Icon name="event" className="text-sm" /> Target Election Cycle
+                  </label>
+                  <div className="relative group">
+                    <select
+                      value={electionId}
+                      onChange={(e) => setElectionId(e.target.value)}
+                      required
+                      className="w-full bg-surface-container-highest/50 border border-white/5 rounded-2xl p-4 font-headline font-bold text-lg focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all appearance-none hover:border-primary/20"
                     >
-                      <Box className="flex items-center space-x-4">
-                        <Box className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                          <PersonIcon className="text-white" />
-                        </Box>
-                        <Box>
-                          <Typography
-                            variant="h5"
-                            className="font-bold text-white mb-1"
-                          >
-                            Submit Candidacy Request
-                          </Typography>
-                          <Typography variant="body2" className="text-blue-100">
-                            Fill in your details to join the election
-                          </Typography>
-                        </Box>
-                      </Box>
+                      <option value="" disabled className="bg-surface">Select active cycle</option>
+                      {elections.map((election) => (
+                        <option key={election._id} value={election._id} className="bg-surface py-4">
+                          {election.title}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="expand_more" className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-40 pointer-events-none group-focus-within:rotate-180 transition-transform" />
+                  </div>
+                </div>
 
-                      {/* Decorative elements */}
-                      <Box className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></Box>
-                      <Box className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></Box>
-                    </Box>
+                {/* Party Name */}
+                <div className="space-y-3">
+                  <label className="font-label text-[10px] tracking-[0.2em] uppercase font-bold text-on-surface-variant opacity-60 flex items-center gap-2">
+                    <Icon name="groups" className="text-sm" /> Party / Organization Entity
+                  </label>
+                  <input
+                    type="text"
+                    value={party}
+                    onChange={(e) => setParty(e.target.value)}
+                    required
+                    placeholder="Enter entity name"
+                    className="w-full bg-surface-container-highest/50 border border-white/5 rounded-2xl p-4 font-headline font-bold text-lg focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all hover:border-primary/20"
+                  />
+                </div>
 
-                    <CardContent sx={{ p: 4 }}>
-                      <form onSubmit={handleSubmit} className="space-y-6">
-                        {/* Select Election */}
-                        <Box className="mb-4">
-                          <FormControl fullWidth required>
-                            <InputLabel className="text-gray-600 font-medium">
-                              Select Election
-                            </InputLabel>
-                            <Select
-                              value={electionId}
-                              onChange={(e) => setElectionId(e.target.value)}
-                              label="Select Election"
-                              startAdornment={
-                                <InputAdornment position="start">
-                                  <CalendarIcon className="text-gray-400 ml-2" />
-                                </InputAdornment>
-                              }
-                              sx={{
-                                borderRadius: 3,
-                                backgroundColor: "rgba(255, 255, 255, 0.8)",
-                                transition: "all 0.3s ease",
-                                "&:hover": {
-                                  backgroundColor: "rgba(255, 255, 255, 0.9)",
-                                  transform: "translateY(-2px)",
-                                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
-                                },
-                                "&.Mui-focused": {
-                                  backgroundColor: "rgba(255, 255, 255, 1)",
-                                  transform: "translateY(-2px)",
-                                  boxShadow:
-                                    "0 8px 25px rgba(59, 130, 246, 0.15)",
-                                },
-                              }}
-                            >
-                              {elections.map((election) => (
-                                <MenuItem
-                                  key={election._id}
-                                  value={election._id}
-                                >
-                                  <Box>
-                                    <Typography
-                                      variant="body1"
-                                      className="font-semibold"
-                                    >
-                                      {election.title}
-                                    </Typography>
-                                    <Typography
-                                      variant="caption"
-                                      className="text-gray-500"
-                                    >
-                                      {election.description}
-                                    </Typography>
-                                  </Box>
-                                </MenuItem>
-                              ))}
-                            </Select>
-                          </FormControl>
-                        </Box>
+                {/* Motto */}
+                <div className="space-y-3">
+                  <label className="font-label text-[10px] tracking-[0.2em] uppercase font-bold text-on-surface-variant opacity-60 flex items-center gap-2">
+                    <Icon name="format_quote" className="text-sm" /> Political Mandate / Motto
+                  </label>
+                  <input
+                    type="text"
+                    value={motto}
+                    onChange={(e) => setMotto(e.target.value)}
+                    required
+                    placeholder="Briefly state your vision"
+                    className="w-full bg-surface-container-highest/50 border border-white/5 rounded-2xl p-4 font-body font-medium text-lg focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all hover:border-primary/20"
+                  />
+                </div>
 
-                        {/* Party/Organization Name */}
-                        <Box className="mb-4">
-                          <TextField
-                            label="Party/Organization Name"
-                            value={party}
-                            onChange={(e) => setParty(e.target.value)}
-                            required
-                            fullWidth
-                            placeholder="Enter your party or organization name"
-                            variant="outlined"
-                            InputProps={{
-                              startAdornment: (
-                                <InputAdornment position="start">
-                                  <GroupsIcon className="text-gray-400" />
-                                </InputAdornment>
-                              ),
-                            }}
-                            sx={{
-                              "& .MuiOutlinedInput-root": {
-                                borderRadius: 3,
-                                backgroundColor: "rgba(255, 255, 255, 0.8)",
-                                transition: "all 0.3s ease",
-                                "&:hover": {
-                                  backgroundColor: "rgba(255, 255, 255, 0.9)",
-                                  transform: "translateY(-2px)",
-                                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
-                                },
-                                "&.Mui-focused": {
-                                  backgroundColor: "rgba(255, 255, 255, 1)",
-                                  transform: "translateY(-2px)",
-                                  boxShadow:
-                                    "0 8px 25px rgba(59, 130, 246, 0.15)",
-                                },
-                              },
-                            }}
-                          />
-                        </Box>
-
-                        {/* motto */}
-                          <Box className="mb-4">
-                          <TextField
-                            label="Motto"
-                            value={motto}
-                            onChange={(e) => setMotto(e.target.value)}
-                            required
-                            fullWidth
-                            placeholder="Enter your motto"
-                            variant="outlined"
-                            InputProps={{
-                              startAdornment: (
-                                <InputAdornment position="start">
-                                  <GroupsIcon className="text-gray-400" />
-                                </InputAdornment>
-                              ),
-                            }}
-                            sx={{
-                              "& .MuiOutlinedInput-root": {
-                                borderRadius: 3,
-                                backgroundColor: "rgba(255, 255, 255, 0.8)",
-                                transition: "all 0.3s ease",
-                                "&:hover": {
-                                  backgroundColor: "rgba(255, 255, 255, 0.9)",
-                                  transform: "translateY(-2px)",
-                                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
-                                },
-                                "&.Mui-focused": {
-                                  backgroundColor: "rgba(255, 255, 255, 1)",
-                                  transform: "translateY(-2px)",
-                                  boxShadow:
-                                    "0 8px 25px rgba(59, 130, 246, 0.15)",
-                                },
-                              },
-                            }}
-                          />
-                        </Box>   
-                        {/* Election Symbol Upload */}
-                        <Box className="mb-4">
-                          <Typography
-                            variant="subtitle1"
-                            className="font-semibold text-gray-700 mb-3"
-                          >
-                            Election Symbol *
-                          </Typography>
-
-                          {!symbolPreview ? (
-                            <Box
-                              onClick={() =>
-                                !uploadingImage && fileInputRef.current?.click()
-                              }
-                              sx={{
-                                border: "2px dashed #d1d5db",
-                                borderRadius: 3,
-                                p: 4,
-                                textAlign: "center",
-                                cursor: uploadingImage
-                                  ? "not-allowed"
-                                  : "pointer",
-                                backgroundColor: "rgba(255, 255, 255, 0.8)",
-                                opacity: uploadingImage ? 0.6 : 1,
-                                transition: "all 0.3s ease",
-                                "&:hover": !uploadingImage && {
-                                  borderColor: "#3b82f6",
-                                  backgroundColor: "rgba(59, 130, 246, 0.05)",
-                                  transform: "translateY(-2px)",
-                                },
-                              }}
-                            >
-                              {uploadingImage ? (
-                                <>
-                                  <CircularProgress
-                                    sx={{
-                                      fontSize: 48,
-                                      color: "#3b82f6",
-                                      mb: 2,
-                                    }}
-                                  />
-                                  <Typography
-                                    variant="h6"
-                                    className="text-blue-600 mb-2"
-                                  >
-                                    Uploading to Cloud...
-                                  </Typography>
-                                  <Typography
-                                    variant="body2"
-                                    className="text-blue-500"
-                                  >
-                                    Please wait while we process your image
-                                  </Typography>
-                                </>
-                              ) : (
-                                <>
-                                  <CloudUploadIcon
-                                    sx={{
-                                      fontSize: 48,
-                                      color: "#9ca3af",
-                                      mb: 2,
-                                    }}
-                                  />
-                                  <Typography
-                                    variant="h6"
-                                    className="text-gray-600 mb-2"
-                                  >
-                                    Upload Election Symbol
-                                  </Typography>
-                                  <Typography
-                                    variant="body2"
-                                    className="text-gray-500 mb-2"
-                                  >
-                                    Click to browse or drag and drop your symbol
-                                    image
-                                  </Typography>
-                                  <Typography
-                                    variant="caption"
-                                    className="text-gray-400"
-                                  >
-                                    Supported formats: JPG, PNG, GIF (Max 5MB)
-                                  </Typography>
-                                </>
-                              )}
-                            </Box>
-                          ) : (
-                            <Box
-                              sx={{
-                                border: symbolUrl
-                                  ? "2px solid #10b981"
-                                  : uploadingImage
-                                  ? "2px solid #f59e0b"
-                                  : "2px solid #ef4444",
-                                borderRadius: 3,
-                                p: 3,
-                                backgroundColor: symbolUrl
-                                  ? "rgba(16, 185, 129, 0.05)"
-                                  : uploadingImage
-                                  ? "rgba(245, 158, 11, 0.05)"
-                                  : "rgba(239, 68, 68, 0.05)",
-                              }}
-                            >
-                              <Box className="flex items-center justify-between mb-3">
-                                <Box className="flex items-center gap-2">
-                                  {uploadingImage && (
-                                    <CircularProgress size={16} />
-                                  )}
-                                  <Typography
-                                    variant="subtitle2"
-                                    className={`font-semibold ${
-                                      symbolUrl
-                                        ? "text-green-700"
-                                        : uploadingImage
-                                        ? "text-yellow-700"
-                                        : "text-red-700"
-                                    }`}
-                                  >
-                                    {symbolUrl
-                                      ? "✅ Uploaded Successfully"
-                                      : uploadingImage
-                                      ? "⏳ Uploading to Cloud..."
-                                      : "❌ Upload Failed"}
-                                  </Typography>
-                                </Box>
-                                <IconButton
-                                  onClick={handleRemoveSymbol}
-                                  disabled={uploadingImage}
-                                  size="small"
-                                  sx={{
-                                    color: "#ef4444",
-                                    backgroundColor: "rgba(239, 68, 68, 0.1)",
-                                    "&:hover": {
-                                      backgroundColor: "rgba(239, 68, 68, 0.2)",
-                                    },
-                                    "&:disabled": {
-                                      opacity: 0.5,
-                                    },
-                                  }}
-                                >
-                                  <CloseIcon />
-                                </IconButton>
-                              </Box>
-
-                              <Box className="flex items-center space-x-4">
-                                <img
-                                  src={symbolPreview || "/placeholder.svg"}
-                                  alt="Election Symbol Preview"
-                                  className="w-20 h-20 object-cover rounded-2xl border-2 border-white shadow-lg"
-                                />
-                                <Box className="flex-1">
-                                  <Typography
-                                    variant="body2"
-                                    className="text-gray-700 font-medium"
-                                  >
-                                    {electionSymbol?.name}
-                                  </Typography>
-                                  <Typography
-                                    variant="caption"
-                                    className="text-gray-500 block"
-                                  >
-                                    {(
-                                      electionSymbol?.size /
-                                      1024 /
-                                      1024
-                                    ).toFixed(2)}{" "}
-                                    MB
-                                  </Typography>
-                                  {symbolUrl && (
-                                    <Typography
-                                      variant="caption"
-                                      className="text-green-600 block mt-1"
-                                    >
-                                      ✅ Stored in Cloud
-                                    </Typography>
-                                  )}
-                                  {uploadingImage && (
-                                    <Typography
-                                      variant="caption"
-                                      className="text-yellow-600 block mt-1"
-                                    >
-                                      ⏳ Processing...
-                                    </Typography>
-                                  )}
-                                </Box>
-                              </Box>
-
-                              {/* Retry button if upload failed */}
-                              {!symbolUrl &&
-                                !uploadingImage &&
-                                symbolPreview && (
-                                  <Box className="mt-3">
-                                    <Button
-                                      onClick={() =>
-                                        uploadToCloudinary(electionSymbol)
-                                      }
-                                      variant="outlined"
-                                      size="small"
-                                      startIcon={<CloudUploadIcon />}
-                                      sx={{
-                                        borderColor: "#ef4444",
-                                        color: "#ef4444",
-                                        "&:hover": {
-                                          borderColor: "#dc2626",
-                                          backgroundColor:
-                                            "rgba(239, 68, 68, 0.05)",
-                                        },
-                                      }}
-                                    >
-                                      Retry Upload
-                                    </Button>
-                                  </Box>
-                                )}
-                            </Box>
-                          )}
-
-                          <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            onChange={handleFileUpload}
-                            disabled={uploadingImage}
-                            style={{ display: "none" }}
-                          />
-                        </Box>
-
-                        {/* Submit Button */}
-                        <Box className="mt-6">
-                          <Button
-                            type="submit"
-                            variant="contained"
-                            fullWidth
-                            disabled={
-                              submitting || uploadingImage || !symbolUrl
-                            }
-                            startIcon={
-                              submitting ? (
-                                <CircularProgress size={20} color="inherit" />
-                              ) : uploadingImage ? (
-                                <CloudUploadIcon />
-                              ) : (
-                                <CampaignIcon />
-                              )
-                            }
-                            className="group transition-all duration-300"
-                            sx={{
-                              py: 3,
-                              fontSize: 16,
-                              fontWeight: 700,
-                              borderRadius: 3,
-                              textTransform: "none",
-                              background:
-                                submitting || uploadingImage || !symbolUrl
-                                  ? "linear-gradient(135deg, #9ca3af, #6b7280)"
-                                  : "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                              boxShadow: "0 8px 32px rgba(59, 130, 246, 0.3)",
-                              "&:hover": !submitting &&
-                                !uploadingImage &&
-                                symbolUrl && {
-                                  background:
-                                    "linear-gradient(135deg, #2563eb, #7c3aed)",
-                                  boxShadow:
-                                    "0 12px 40px rgba(59, 130, 246, 0.4)",
-                                  transform: "translateY(-2px) scale(1.02)",
-                                },
-                            }}
-                          >
-                            {submitting
-                              ? "Submitting Request..."
-                              : uploadingImage
-                              ? "Uploading Image..."
-                              : !symbolUrl
-                              ? "Upload Symbol First"
-                              : "Submit Candidacy Request"}
-                          </Button>
-                        </Box>
-                      </form>
-
-                      {/* Security Note */}
-                      <Box className="mt-6 p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200">
-                        <Box className="flex items-center space-x-2 mb-2">
-                          <SecurityIcon className="text-blue-500 text-sm" />
-                          <Typography
-                            variant="caption"
-                            className="font-semibold text-blue-800"
-                          >
-                            Secure Submission
-                          </Typography>
-                        </Box>
-                        <Typography variant="caption" className="text-blue-700">
-                          Your candidacy request is encrypted and securely
-                          processed by our election committee.
-                        </Typography>
-                      </Box>
-                    </CardContent>
-                  </Paper>
-                </Grow>
-
-                {/* My Requests */}
-                <Grow in timeout={1200}>
-                  <Paper
-                    elevation={24}
-                    sx={{
-                      borderRadius: 4,
-                      background:
-                        "linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8))",
-                      backdropFilter: "blur(20px)",
-                      border: "1px solid rgba(255,255,255,0.2)",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {/* Requests Header */}
-                    <Box
-                      sx={{
-                        background: "linear-gradient(135deg, #10b981, #059669)",
-                        p: 4,
-                        position: "relative",
-                      }}
+                {/* Symbol Upload */}
+                <div className="space-y-4">
+                  <label className="font-label text-[10px] tracking-[0.2em] uppercase font-bold text-on-surface-variant opacity-60 flex items-center gap-2">
+                    <Icon name="token" className="text-sm" /> Election Symbolism
+                  </label>
+                  
+                  {!symbolPreview ? (
+                    <div 
+                      onClick={() => !uploadingImage && fileInputRef.current?.click()}
+                      className={`h-48 border-2 border-dashed border-white/10 rounded-[32px] flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all hover:border-primary/40 hover:bg-primary/5 group ${uploadingImage ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
-                      <Box className="flex items-center space-x-4">
-                        <Box className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                          <VoteIcon className="text-white" />
-                        </Box>
-                        <Box>
-                          <Typography
-                            variant="h5"
-                            className="font-bold text-white mb-1"
-                          >
-                            My Candidacy Requests
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            className="text-green-100"
-                          >
-                            Track and manage your submitted requests
-                          </Typography>
-                        </Box>
-                      </Box>
-
-                      {/* Decorative elements */}
-                      <Box className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></Box>
-                      <Box className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></Box>
-                    </Box>
-
-                    <CardContent
-                      sx={{ p: 4, maxHeight: 600, overflowY: "auto" }}
-                    >
-                      {candidateRequests.length === 0 ? (
-                        <Box className="text-center py-12">
-                          <Box className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full flex items-center justify-center">
-                            <CampaignIcon className="text-gray-400 text-3xl" />
-                          </Box>
-                          <Typography
-                            variant="h6"
-                            className="text-gray-500 mb-3"
-                          >
-                            No candidacy requests yet
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            className="text-gray-400 max-w-sm mx-auto"
-                          >
-                            Submit your first candidacy request to get started
-                            on your political journey
-                          </Typography>
-                        </Box>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                      />
+                      {uploadingImage ? (
+                        <div className="flex flex-col items-center animate-pulse">
+                          <Icon name="cloud_upload" className="text-4xl text-primary mb-3" />
+                          <span className="font-label text-[10px] tracking-widest font-black uppercase text-primary">Uploading Vector...</span>
+                        </div>
                       ) : (
-                        <Box className="space-y-4">
-                          {candidateRequests.map((request, index) => (
-                            <Grow
-                              in
-                              timeout={600 + index * 200}
-                              key={request._id}
-                            >
-                              <Paper
-                                elevation={8}
-                                sx={{
-                                  borderRadius: 3,
-                                  background: "rgba(255, 255, 255, 0.8)",
-                                  backdropFilter: "blur(10px)",
-                                  border: "1px solid rgba(255, 255, 255, 0.2)",
-                                  transition: "all 0.3s ease",
-                                  "&:hover": {
-                                    transform: "translateY(-2px)",
-                                    boxShadow: "0 12px 40px rgba(0, 0, 0, 0.1)",
-                                  },
-                                }}
-                              >
-                                <CardContent sx={{ p: 3 }}>
-                                  <Box className="flex items-start justify-between mb-4">
-                                    <Box className="flex items-start space-x-4 flex-1">
-                                      {/* Symbol Preview */}
-                                      <Box className="relative inline-block">
-                                        {request.symbolUrl ? (
-                                          <Avatar
-                                            src={request.symbolUrl}
-                                            alt="Election Symbol"
-                                            sx={{
-                                              width: 64,
-                                              height: 64,
-                                              background:
-                                                "rgba(255,255,255,0.2)",
-                                              backdropFilter: "blur(10px)",
-                                              border:
-                                                "3px solid rgba(255,255,255,0.3)",
-                                              fontSize: "1.5rem",
-                                              fontWeight: "bold",
-                                            }}
-                                          />
-                                        ) : (
-                                          <Avatar
-                                            sx={{
-                                              width: 64,
-                                              height: 64,
-                                              backgroundColor: "#e2e8f0",
-                                              color: "#1e3a8a",
-                                              fontSize: "1.25rem",
-                                              fontWeight: "bold",
-                                            }}
-                                          >
-                                            {request.party
-                                              ? request.party
-                                                  .slice(0, 2)
-                                                  .toUpperCase()
-                                              : "NA"}
-                                          </Avatar>
-                                        )}
-                                      </Box>
-
-                                      <Box className="flex-1">
-                                        <Box className="flex items-center gap-3 mb-3">
-                                          <Typography
-                                            variant="h6"
-                                            className="font-bold text-gray-800"
-                                          >
-                                            {request.party}
-                                          </Typography>
-                                          <Chip
-                                            icon={getStatusIcon(request.status)}
-                                            label={
-                                              request.status
-                                                .charAt(0)
-                                                .toUpperCase() +
-                                              request.status.slice(1)
-                                            }
-                                            color={getStatusColor(
-                                              request.status
-                                            )}
-                                            size="small"
-                                            sx={{
-                                              fontWeight: 600,
-                                              borderRadius: 2,
-                                            }}
-                                          />
-                                        </Box>
-                                        <Typography
-                                          variant="body2"
-                                          className="text-gray-600 mb-2 flex items-center"
-                                        >
-                                          <CalendarIcon className="text-gray-400 mr-2 text-sm" />
-                                          Election: {request.electionTitle}
-                                        </Typography>
-                                        <Typography
-                                          variant="caption"
-                                          className="text-gray-500"
-                                        >
-                                          Submitted:{" "}
-                                          {new Date(
-                                            request.submittedAt
-                                          ).toLocaleDateString()}
-                                        </Typography>
-                                      </Box>
-                                    </Box>
-
-                                    {request.status === "pending" && (
-                                      <IconButton
-                                        onClick={() =>
-                                          openDeleteDialog(request._id)
-                                        }
-                                        sx={{
-                                          color: "#ef4444",
-                                          backgroundColor:
-                                            "rgba(239, 68, 68, 0.1)",
-                                          "&:hover": {
-                                            backgroundColor:
-                                              "rgba(239, 68, 68, 0.2)",
-                                            transform: "scale(1.1)",
-                                          },
-                                          transition: "all 0.3s ease",
-                                        }}
-                                      >
-                                        <DeleteIcon />
-                                      </IconButton>
-                                    )}
-                                  </Box>
-
-                                  {request.status === "rejected" && (
-                                    <Alert
-                                      severity="error"
-                                      sx={{
-                                        borderRadius: 2,
-                                        backgroundColor:
-                                          "rgba(239, 68, 68, 0.1)",
-                                        border:
-                                          "1px solid rgba(239, 68, 68, 0.2)",
-                                      }}
-                                    >
-                                      <Typography variant="body2">
-                                        Your request was rejected. You can
-                                        submit a new request with updated
-                                        information.
-                                      </Typography>
-                                    </Alert>
-                                  )}
-
-                                  {request.status === "approved" && (
-                                    <Alert
-                                      severity="success"
-                                      sx={{
-                                        borderRadius: 2,
-                                        backgroundColor:
-                                          "rgba(16, 185, 129, 0.1)",
-                                        border:
-                                          "1px solid rgba(16, 185, 129, 0.2)",
-                                      }}
-                                    >
-                                      <Typography variant="body2">
-                                        🎉 Congratulations! Your candidacy has
-                                        been approved. You can now participate
-                                        in the election.
-                                      </Typography>
-                                    </Alert>
-                                  )}
-
-                                  {request.status === "pending" && (
-                                    <Alert
-                                      severity="info"
-                                      sx={{
-                                        borderRadius: 2,
-                                        backgroundColor:
-                                          "rgba(59, 130, 246, 0.1)",
-                                        border:
-                                          "1px solid rgba(59, 130, 246, 0.2)",
-                                      }}
-                                    >
-                                      <Typography variant="body2">
-                                        Your request is under review. You'll be
-                                        notified once a decision is made.
-                                      </Typography>
-                                    </Alert>
-                                  )}
-                                </CardContent>
-                              </Paper>
-                            </Grow>
-                          ))}
-                        </Box>
+                        <>
+                          <div className="w-14 h-14 rounded-2xl bg-surface-container-highest flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <Icon name="add_photo_alternate" className="text-on-surface-variant opacity-40 text-2xl" />
+                          </div>
+                          <p className="text-sm text-on-surface-variant opacity-60 mb-1">Click to browse or drop your symbol</p>
+                          <span className="text-[10px] uppercase tracking-widest opacity-30 font-bold">Optimized for SVG, PNG (MAX 5MB)</span>
+                        </>
                       )}
-                    </CardContent>
-                  </Paper>
-                </Grow>
+                    </div>
+                  ) : (
+                    <div className={`p-6 bg-surface-container-highest/30 rounded-[32px] border flex items-center justify-between gap-6 transition-all ${symbolUrl ? 'border-primary/30 bg-primary/5' : 'border-secondary/30 bg-secondary/5'}`}>
+                      <div className="flex items-center gap-5">
+                        <div className="relative">
+                          <img 
+                            src={symbolPreview} 
+                            alt="Identity Symbol" 
+                            className="w-20 h-20 object-cover rounded-2xl shadow-xl border-2 border-white/10"
+                          />
+                          {symbolUrl && (
+                            <div className="absolute -top-2 -right-2 w-7 h-7 bg-primary rounded-full flex items-center justify-center shadow-lg animate-bounce-in">
+                              <Icon name="check" className="text-on-primary text-sm font-bold" />
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <h4 className="font-headline font-bold truncate max-w-[120px] md:max-w-[200px]">{electionSymbol?.name}</h4>
+                          <span className="text-[10px] uppercase tracking-widest opacity-40 font-bold block mb-1">
+                            {(electionSymbol?.size /1024 /1024).toFixed(2)} MB
+                          </span>
+                          <span className={`text-[10px] uppercase tracking-widest font-black ${symbolUrl ? 'text-primary' : 'text-secondary animate-pulse'}`}>
+                            {symbolUrl ? 'HASH SYNCHRONIZED' : 'UPLOADING...'}
+                          </span>
+                        </div>
+                      </div>
+                      <button 
+                        type="button"
+                        onClick={handleRemoveSymbol}
+                        disabled={uploadingImage}
+                        className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-on-surface-variant transition-all hover:text-secondary group"
+                      >
+                        <Icon name="delete" className="group-hover:scale-110" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={submitting || uploadingImage || !party.trim() || !electionId || !symbolUrl || !motto}
+                  className="w-full polished-resin py-5 rounded-[24px] font-label text-sm font-black uppercase tracking-[0.2em] text-on-primary shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-40 disabled:scale-100 flex items-center justify-center gap-3 mt-4"
+                >
+                  {submitting ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-on-primary/30 border-t-on-primary rounded-full animate-spin" />
+                      <span>PROPOSING CANDIDACY...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Icon name="send_and_archive" className="text-xl" />
+                      <span>SUBMIT PROPOSAL</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+
+            {/* Verification Tip */}
+            <div className="p-8 bg-surface-container-low rounded-[32px] border border-white/5 flex items-center gap-6">
+              <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                <Icon name="gavel" />
+              </div>
+              <div>
+                <h4 className="font-headline font-bold mb-1">Verification Standard</h4>
+                <p className="text-sm text-on-surface-variant opacity-60 leading-relaxed max-w-lg">
+                  Every request undergoes a 24-hour verification window. Ensure your party symbolism and mandate comply with current governance rules.
+                </p>
               </div>
             </div>
-          </Fade>
+          </section>
+
+          {/* Pending Requests Column */}
+          <section className="space-y-8">
+            <div className="flex items-center justify-between mb-2 px-2">
+              <div className="flex items-center gap-3">
+                <Icon name="history" className="text-secondary" />
+                <h2 className="font-label text-xs tracking-[0.2em] font-black uppercase text-on-surface-variant opacity-60">
+                  Proposal Feed
+                </h2>
+              </div>
+              <span className="text-[10px] uppercase tracking-widest font-black text-secondary">{candidateRequests.length} TOTAL</span>
+            </div>
+
+            <div className="space-y-6">
+              {candidateRequests.length === 0 ? (
+                <div className="ceramic-card p-12 text-center rounded-[40px] border border-white/5 opacity-60">
+                  <Icon name="folder_off" className="text-5xl opacity-20 mb-4" />
+                  <p className="font-label text-xs tracking-widest uppercase font-bold">No Proposals Detected</p>
+                </div>
+              ) : (
+                candidateRequests.map((request) => (
+                  <div key={request._id} className="ceramic-card p-6 rounded-[32px] group hover:scale-[1.02] transition-all duration-500 border border-white/5 relative overflow-hidden">
+                    {/* Status Glow Overlay */}
+                    <div className={`absolute top-0 right-0 w-32 h-32 blur-3xl opacity-10 pointer-events-none transition-opacity duration-700 group-hover:opacity-20 ${
+                      request.status === 'approved' ? 'bg-primary' : request.status === 'rejected' ? 'bg-secondary' : 'bg-yellow-400'
+                    }`} />
+                    
+                    <div className="flex flex-col md:flex-row gap-6 relative z-10">
+                      {/* Request Info */}
+                      <div className="flex-1 flex gap-5">
+                        <div className="w-16 h-16 rounded-2xl overflow-hidden bg-surface-container-highest border border-white/5 flex flex-col justify-center items-center shadow-lg group-hover:shadow-primary/20 transition-all">
+                          {request.symbolUrl ? (
+                             <img src={request.symbolUrl} alt={request.party} className="w-full h-full object-cover" />
+                          ) : (
+                            <Icon name="image" className="opacity-20" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-3 mb-1">
+                            <h3 className="font-headline font-bold text-lg truncate">{request.party}</h3>
+                            <div className={`iridescent-chip flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                              request.status === 'approved' ? 'bg-primary/10 text-primary border-primary/20' : 
+                              request.status === 'rejected' ? 'bg-secondary/10 text-secondary border-secondary/20' : 
+                              'bg-yellow-400/10 text-yellow-500 border-yellow-400/20'
+                            }`}>
+                              <Icon name={getStatusIcon(request.status).props.name} className="text-[12px]" />
+                              {request.status}
+                            </div>
+                          </div>
+                          <div className="text-xs text-on-surface-variant opacity-60 font-medium mb-2 flex items-center gap-2">
+                             <Icon name="event" className="text-[14px]" />
+                             {request.electionId?.title || "Unknown Cycle"}
+                          </div>
+                          <p className="text-xs italic opacity-40 line-clamp-1">"{request.motto}"</p>
+                        </div>
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex md:flex-col justify-between items-end gap-4 border-t md:border-t-0 md:border-l border-white/5 pt-4 md:pt-0 md:pl-6">
+                        <div className="text-right">
+                          <div className="text-[9px] uppercase tracking-widest font-black opacity-30 mb-0.5">REQUEST DATE</div>
+                          <div className="text-[11px] font-label font-bold tracking-tighter opacity-70">
+                            {new Date(request.createdAt).toLocaleDateString()}
+                          </div>
+                        </div>
+                        {request.status === "pending" && (
+                          <button 
+                            onClick={() => openDeleteDialog(request._id)}
+                            className="w-10 h-10 rounded-xl bg-secondary/10 text-secondary hover:bg-secondary/20 flex items-center justify-center transition-all shadow-lg shadow-secondary/10"
+                            type="button"
+                          >
+                            <Icon name="delete_forever" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
         </div>
+      </div>
 
-        {/* Delete Confirmation Dialog */}
-        <Dialog
-          open={deleteDialog.open}
-          onClose={closeDeleteDialog}
-          PaperProps={{
-            sx: {
-              borderRadius: 3,
-              background: "rgba(255, 255, 255, 0.95)",
-              backdropFilter: "blur(20px)",
-            },
-          }}
-        >
-          <DialogTitle sx={{ pb: 1 }}>
-            <Typography variant="h6" className="font-bold text-gray-800">
-              Delete Candidacy Request
-            </Typography>
-          </DialogTitle>
-          <DialogContent>
-            <DialogContentText sx={{ color: "#6b7280" }}>
-              Are you sure you want to delete this candidacy request? This
-              action cannot be undone. You can only delete requests that are in
-              pending status.
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions sx={{ p: 3, pt: 1 }}>
-            <Button
-              onClick={closeDeleteDialog}
-              variant="outlined"
-              sx={{
-                borderRadius: 2,
-                textTransform: "none",
-                fontWeight: 600,
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={() => handleDeleteRequest(deleteDialog.requestId)}
-              variant="contained"
-              disabled={deleting}
-              startIcon={
-                deleting ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : (
-                  <DeleteIcon />
-                )
-              }
-              sx={{
-                borderRadius: 2,
-                textTransform: "none",
-                fontWeight: 600,
-                backgroundColor: "#ef4444",
-                "&:hover": {
-                  backgroundColor: "#dc2626",
-                },
-              }}
-            >
-              {deleting ? "Deleting..." : "Delete Request"}
-            </Button>
-          </DialogActions>
-        </Dialog>
+      {/* Delete Confirmation Dialog - Stitch Style */}
+      {deleteDialog.open && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center px-6">
+          <div className="absolute inset-0 bg-surface/80 backdrop-blur-xl animate-fade-in" onClick={closeDeleteDialog} />
+          <div className="ceramic-card max-w-sm w-full p-10 rounded-[40px] shadow-3xl border border-white/5 relative z-10 animate-bounce-in">
+             <div className="w-20 h-20 bg-secondary/10 rounded-[32px] flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-secondary/20">
+                <Icon name="delete_forever" className="text-secondary text-4xl" />
+             </div>
+             <h3 className="text-3xl font-headline font-extrabold text-center mb-4 truncate italic">Retract Proposal?</h3>
+             <p className="text-center text-on-surface-variant opacity-60 text-sm leading-relaxed mb-10">
+               Are you certain you wish to purge this candidacy request? This action is finalized on-chain and cannot be reversed.
+             </p>
+             <div className="flex gap-4">
+               <button 
+                 onClick={closeDeleteDialog}
+                 className="flex-1 py-4 px-6 rounded-2xl border border-white/10 font-label text-[11px] font-bold uppercase tracking-widest hover:bg-white/5 transition-all"
+               >
+                 Abort
+               </button>
+               <button 
+                 onClick={() => handleDeleteRequest(deleteDialog.requestId)}
+                 disabled={deleting}
+                 className="flex-1 py-4 px-6 rounded-2xl bg-secondary text-on-primary font-label text-[11px] font-bold uppercase tracking-widest shadow-xl shadow-secondary/20 hover:scale-[1.05] active:scale-95 transition-all disabled:opacity-50"
+               >
+                 {deleting ? 'PURGING...' : 'PURGE'}
+               </button>
+             </div>
+          </div>
+        </div>
+      )}
 
-        <Snackbar
-          open={openSnackbar}
-          autoHideDuration={6000}
-          onClose={handleCloseSnackbar}
-          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        >
-          <Alert
-            onClose={handleCloseSnackbar}
-            severity={snackbarSeverity}
-            variant="filled"
-            sx={{
-              borderRadius: 3,
-              fontWeight: 500,
-            }}
-          >
-            {snackbarMessage}
-          </Alert>
-        </Snackbar>
-      </Box>
-    </Box>
+      {/* Snackbar / Alerts Portal */}
+      {openSnackbar && (
+        <div className="fixed top-10 left-1/2 -translate-x-1/2 z-[300] animate-bounce-in text-on-surface">
+          <div className={`ceramic-card px-8 py-4 rounded-[20px] flex items-center gap-4 shadow-2xl border ${
+            snackbarSeverity === 'error' ? 'border-secondary/20 bg-secondary/10' : 'border-primary/20 bg-primary/10'
+          }`}>
+             <Icon name={snackbarSeverity === 'error' ? 'error' : 'check_circle'} className={snackbarSeverity === 'error' ? 'text-secondary' : 'text-primary'} />
+             <span className="font-label text-xs font-bold uppercase tracking-[0.1em]">{snackbarMessage}</span>
+             <button onClick={handleCloseSnackbar}>
+               <Icon name="close" className="text-sm opacity-50 hover:opacity-100" />
+             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Footer Branding */}
+      <footer className="max-w-7xl mx-auto px-6 py-12 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-8 relative z-10 opacity-30 mt-20">
+        <div className="flex items-center gap-3 text-on-surface">
+          <div className="w-6 h-6 polished-resin rounded-md" />
+          <span className="font-label text-[9px] tracking-[0.3em] font-black uppercase">
+            Candidate Verification Node v2.0
+          </span>
+        </div>
+        <div className="text-[9px] font-label uppercase tracking-widest opacity-30 text-on-surface">
+          Spatial Governance Framework Applied
+        </div>
+      </footer>
+
+      {/* CSS Overrides for status icons */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        .iridescent-chip {
+          background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+          backdrop-filter: blur(5px);
+        }
+      `}} />
+    </div>
   );
 };
 

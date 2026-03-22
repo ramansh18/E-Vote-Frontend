@@ -1,96 +1,106 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { useSelector } from "react-redux";
-import {
-  Container,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  CircularProgress,
-  Alert,
-  Box,
-  Paper,
-  Avatar,
-  Chip,
-  IconButton,
-  Tooltip,
-  Fade,
-  Grow,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Snackbar,
-  Button,
-} from "@mui/material";
-import {
-  Event,
-  ArrowBack,
-  FilterList,
-  Search,
-  Refresh,
-  Add,
-  PlayArrow,
-  Stop,
-  Delete,
-  Visibility,
-  Schedule,
-  CheckCircle,
-  Error as ErrorIcon,
-  ViewList,
-  GridView,
-  AccessTime,
-  CalendarToday,
-  HowToVote,
-  Timeline,
-  HourglassTop,
-  HowToReg,
-  TaskAlt,
-} from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { format } from "date-fns";
+
+// UI Components
+const Icon = ({ name, className = "" }) => <span className={`material-symbols-outlined ${className}`}>{name}</span>;
+
+const Button = ({ children, onClick, variant = "primary", className = "", icon }) => {
+  const baseStyles = "relative flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium transition-all duration-300 overflow-hidden group active:scale-95";
+  const variants = {
+    primary: "polished-resin shadow-glow text-white hover:brightness-110",
+    secondary: "ceramic-card text-[var(--color-on-surface)] hover:bg-[var(--color-surface-container-high)]",
+    glass: "backdrop-blur-md bg-white/10 text-white hover:bg-white/20 border border-white/10",
+    ghost: "text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)]"
+  };
+
+  return (
+    <button onClick={onClick} className={`${baseStyles} ${variants[variant]} ${className}`}>
+      {icon && <Icon name={icon} className="text-xl group-hover:rotate-12 transition-transform" />}
+      {children}
+    </button>
+  );
+};
+
+const StatusChip = ({ status }) => {
+  const configs = {
+    upcoming: { color: "from-amber-400 to-orange-500", text: "Upcoming", icon: "schedule" },
+    active: { color: "from-emerald-400 to-teal-500", text: "Active", icon: "play_arrow" },
+    completed: { color: "from-slate-400 to-slate-500", text: "Ended", icon: "check_circle" }
+  };
+  const config = configs[status] || configs.upcoming;
+
+  return (
+    <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r ${config.color} text-white text-xs font-bold shadow-sm`}>
+      <Icon name={config.icon} className="text-sm" />
+      <span className="uppercase tracking-wider font-label">{config.text}</span>
+    </div>
+  );
+};
+
+const StatCard = ({ label, value, icon, color, subtitle, delay }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay }}
+    className="ceramic-card p-6 flex items-center gap-5 relative overflow-hidden group hover:scale-[1.02] transition-transform cursor-pointer"
+  >
+    <div className={`p-4 rounded-2xl bg-gradient-to-br ${color} text-white shadow-glow relative z-10 group-hover:rotate-6 transition-transform`}>
+      <Icon name={icon} className="text-2xl" />
+    </div>
+    <div className="relative z-10 flex flex-col">
+      <span className="text-[var(--color-on-surface-variant)] text-xs font-label uppercase tracking-widest leading-none mb-1 opacity-70">
+        {label}
+      </span>
+      <h3 className="text-3xl font-headline tracking-tight text-[var(--color-on-surface)]">
+        {value}
+      </h3>
+      {subtitle && <span className="text-xs text-[var(--color-on-surface-variant)] mt-1 opacity-60 italic">{subtitle}</span>}
+    </div>
+    <div className="absolute top-0 right-0 p-2 opacity-5 scale-150 rotate-12 -translate-y-4 translate-x-4">
+      <Icon name={icon} className="text-8xl" />
+    </div>
+  </motion.div>
+);
 
 const ElectionListPage = () => {
   const [elections, setElections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [viewMode, setViewMode] = useState("table"); // 'table' or 'cards'
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState("success");
-  const [stats, setStats] = useState({
-    total: 0,
-    upcoming: 0,
-    ongoing: 0,
-    completed: 0,
-  });
+  const [viewMode, setViewMode] = useState("table");
+  const [stats, setStats] = useState({ total: 0, upcoming: 0, ongoing: 0, completed: 0 });
+  const [notices, setNotices] = useState([]);
 
   const token = useSelector((state) => state.auth.token);
   const navigate = useNavigate();
 
+  const addNotice = (message, type = "success") => {
+    const id = Date.now();
+    setNotices(prev => [...prev, { id, message, type }]);
+    setTimeout(() => setNotices(prev => prev.filter(n => n.id !== id)), 5000);
+  };
+
   const fetchElections = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/election`);
-      setElections(response.data);
-      console.log("election",response.data)
-      // Calculate statistics
-      const statsData = {
-        total: response.data.length,
-        upcoming: response.data.filter((e) => e.status === "upcoming").length,
-        ongoing: response.data.filter((e) => e.status === "active").length,
-        completed: response.data.filter((e) => e.status === "completed").length,
-      };
-      setStats(statsData);
-
+      const host = import.meta.env.VITE_API_BASE_URL;
+      const response = await axios.get(`${host}/api/election`);
+      const data = response.data;
+      setElections(data);
+      
+      setStats({
+        total: data.length,
+        upcoming: data.filter(e => e.status === "upcoming").length,
+        ongoing: data.filter(e => e.status === "active").length,
+        completed: data.filter(e => e.status === "completed").length
+      });
       setLoading(false);
     } catch (err) {
-      setError("Failed to fetch elections.");
-      console.error(err);
+      setError("Failed to fetch elections. Please check your connection.");
       setLoading(false);
-      showSnackbar("Error loading elections", "error");
     }
   };
 
@@ -98,1080 +108,352 @@ const ElectionListPage = () => {
     fetchElections();
   }, []);
 
-  const showSnackbar = (message, severity) => {
-    setSnackbarMessage(message);
-    setSnackbarSeverity(severity);
-    setSnackbarOpen(true);
-  };
-
-  const handleCloseSnackbar = () => {
-    setSnackbarOpen(false);
-  };
-
-  const handleBackToDashboard = () => {
-    navigate("/admin/dashboard");
-  };
-
-  const handleRefresh = () => {
-    fetchElections();
-  };
-
-  const handleCreateElection = () => {
-    navigate("/admin/create-election");
-  };
-
-  const handleViewElection = (id) => {
-    navigate(`/election/${id}`);
-  };
-
   const handleDelete = async (id) => {
     try {
-      await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/api/election/${id}`, {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+      const host = import.meta.env.VITE_API_BASE_URL;
+      await axios.delete(`${host}/api/election/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
       });
       fetchElections();
-      showSnackbar("Election deleted successfully!", "success");
+      addNotice("Election removed permanently", "success");
     } catch (error) {
-      console.error("Error deleting election:", error);
-      showSnackbar("Failed to delete the election!", "error");
+      addNotice("Failed to delete election", "error");
     }
   };
 
   const handleStart = async (id) => {
     try {
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/api/election/${id}/start`,
-        {}, // Empty body since no duration needed
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const host = import.meta.env.VITE_API_BASE_URL;
+      await axios.put(`${host}/api/election/${id}/start`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       fetchElections();
-      showSnackbar("Election started successfully!", "success");
+      addNotice("Election is now LIVE", "success");
     } catch (error) {
-      console.error("Error starting election:", error);
-      showSnackbar("Failed to start the election!", "error");
+      addNotice("Could not start election", "error");
     }
   };
 
   const handleEnd = async (id) => {
     try {
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/api/election/${id}/end`,
-        {},
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const host = import.meta.env.VITE_API_BASE_URL;
+      await axios.put(`${host}/api/election/${id}/end`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       fetchElections();
-      showSnackbar("Election ended successfully!", "success");
+      addNotice("Election concluded successfully", "success");
     } catch (error) {
-      console.error("Error ending election:", error);
-      showSnackbar("Failed to end the election!", "error");
+      addNotice("Could not end election", "error");
     }
   };
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "upcoming":
-        return "warning";
-      case "ongoing":
-        return "success";
-      case "completed":
-        return "default";
-      default:
-        return "default";
-    }
-  };
+  if (loading) return (
+    <div className="min-h-screen bg-[var(--color-surface)] flex flex-col items-center justify-center p-8 relative overflow-hidden">
+      <div className="noise-overlay" />
+      <div className="radial-orb-tl" />
+      <div className="radial-orb-br" />
+      <motion.div 
+        animate={{ rotate: 360 }}
+        transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+        className="w-16 h-16 rounded-full border-4 border-t-[var(--color-primary)] border-r-transparent border-b-[var(--color-primary)] border-l-transparent mb-6 shadow-glow"
+      />
+      <h2 className="text-xl font-headline tracking-widest text-[var(--color-on-surface)] opacity-50 uppercase">Loading Data Grid</h2>
+    </div>
+  );
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case "upcoming":
-        return <Schedule />;
-      case "ongoing":
-        return <PlayArrow />;
-      case "completed":
-        return <CheckCircle />;
-      default:
-        return <Event />;
-    }
-  };
-
-  if (loading) {
-    return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
+  if (error) return (
+    <div className="min-h-screen bg-[var(--color-surface)] flex flex-col items-center justify-center p-8 relative overflow-hidden">
+      <div className="noise-overlay" />
+      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="ceramic-card p-12 text-center max-w-md">
+        <Icon name="error" className="text-7xl text-red-500 mb-6 drop-shadow-lg" />
+        <h2 className="text-3xl font-headline mb-4 text-[var(--color-on-surface)]">Connection Desync</h2>
+        <p className="text-[var(--color-on-surface-variant)] mb-8 opacity-70 leading-relaxed font-body">{error}</p>
+        <div className="flex gap-4 justify-center">
+          <Button onClick={fetchElections} variant="primary" icon="refresh">Reconnect</Button>
+          <Button onClick={() => navigate("/admin/dashboard")} variant="secondary" icon="arrow_back">Go Home</Button>
         </div>
-
-        {/* Centered Loading Content */}
-        <Box className="relative z-10 min-h-screen flex items-center justify-center">
-          <Container maxWidth="sm">
-            <Box className="text-center">
-              <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full flex items-center justify-center animate-pulse shadow-2xl">
-                <Event className="text-white text-4xl" />
-              </Box>
-              <Typography variant="h5" className="text-gray-700 mb-2">
-                Loading Elections...
-              </Typography>
-              <CircularProgress size={40} sx={{ color: "#8b5cf6" }} />
-            </Box>
-          </Container>
-        </Box>
-      </Box>
-    );
-  }
-
-  if (error) {
-    return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        </div>
-
-        {/* Centered Error Content */}
-        <Box className="relative z-10 min-h-screen flex items-center justify-center">
-          <Container maxWidth="sm">
-            <Paper
-              elevation={24}
-              sx={{
-                p: 6,
-                borderRadius: 4,
-                background: "rgba(255,255,255,0.95)",
-                backdropFilter: "blur(20px)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                textAlign: "center",
-              }}
-            >
-              <ErrorIcon sx={{ fontSize: 64, color: "#ef4444", mb: 3 }} />
-              <Typography variant="h5" className="text-gray-800 mb-3">
-                Error Loading Elections
-              </Typography>
-              <Typography variant="body1" className="text-gray-600 mb-4">
-                {error}
-              </Typography>
-              <Box className="flex justify-center space-x-3">
-                <IconButton
-                  onClick={handleRefresh}
-                  sx={{
-                    background: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-                    color: "white",
-                    "&:hover": {
-                      background: "linear-gradient(135deg, #7c3aed, #6d28d9)",
-                      transform: "scale(1.1)",
-                    },
-                  }}
-                >
-                  <Refresh />
-                </IconButton>
-                <IconButton
-                  onClick={handleBackToDashboard}
-                  sx={{
-                    background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                    color: "white",
-                    "&:hover": {
-                      background: "linear-gradient(135deg, #2563eb, #7c3aed)",
-                      transform: "scale(1.1)",
-                    },
-                  }}
-                >
-                  <ArrowBack />
-                </IconButton>
-              </Box>
-            </Paper>
-          </Container>
-        </Box>
-      </Box>
-    );
-  }
+      </motion.div>
+    </div>
+  );
 
   return (
-    <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-400/10 to-pink-400/10 rounded-full blur-3xl animate-bounce"></div>
+    <div className="min-h-screen bg-[var(--color-surface)] relative overflow-hidden font-body text-[var(--color-on-surface)]">
+      <div className="noise-overlay pointer-events-none" />
+      <div className="radial-orb-tl opacity-50" />
+      <div className="radial-orb-br opacity-50" />
+      <div className="particle-field h-screen" />
+
+      {/* Notifications */}
+      <div className="fixed top-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 items-center pointer-events-none">
+        <AnimatePresence>
+          {notices.map(notice => (
+            <motion.div
+              key={notice.id}
+              initial={{ y: -20, opacity: 0, scale: 0.9 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className={`px-6 py-3 rounded-2xl glass shadow-2xl flex items-center gap-3 border ${notice.type === 'error' ? 'border-red-500/30' : 'border-emerald-500/30'}`}
+            >
+              <Icon name={notice.type === 'error' ? 'error' : 'task_alt'} className={notice.type === 'error' ? 'text-red-400' : 'text-emerald-400'} />
+              <span className="font-medium">{notice.message}</span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
 
-      {/* Floating particles */}
-      <div className="absolute inset-0">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-2 h-2 bg-purple-400/30 rounded-full animate-ping"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
-            }}
-          ></div>
-        ))}
-      </div>
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10 flex flex-col min-h-screen">
+        {/* Breadcrumbs & Actions */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+          <div className="flex flex-col gap-2">
+            <button 
+              onClick={() => navigate("/admin/dashboard")}
+              className="flex items-center gap-2 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] hover:text-[var(--color-primary)] transition-colors group mb-2"
+            >
+              <Icon name="arrow_back" className="text-sm group-hover:-translate-x-1 transition-transform" />
+              Return to Nexus
+            </button>
+            <h1 className="text-5xl font-headline tracking-tight text-[var(--color-on-surface)]">
+              Election <span className="text-[var(--color-primary)] font-medium">Lifecycle</span>
+            </h1>
+            <p className="text-[var(--color-on-surface-variant)] opacity-60 font-body">Supervise node-based voting cycles and consensus integrity.</p>
+          </div>
 
-      {/* Centered Main Content */}
-      <Box className="relative z-10 min-h-screen flex flex-col">
-        <Container
-          maxWidth="xl"
-          sx={{ flex: 1, display: "flex", flexDirection: "column", py: 4 }}
-        >
-          <Fade in timeout={1000}>
-            <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
-              {/* Centered Header Section */}
-              <Box className="text-center mb-8">
-                <Box className="flex items-center justify-center mb-6">
-                  <IconButton
-                    onClick={handleBackToDashboard}
-                    sx={{
-                      mr: 3,
-                      background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                      color: "white",
-                      "&:hover": {
-                        background: "linear-gradient(135deg, #2563eb, #7c3aed)",
-                        transform: "scale(1.1)",
-                      },
-                      transition: "all 0.3s ease",
-                    }}
-                  >
-                    <ArrowBack />
-                  </IconButton>
-                  <Box>
-                    <Typography
-                      variant="h3"
-                      className="font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2"
-                    >
-                      Election Management
-                    </Typography>
-                    <Typography variant="h6" className="text-gray-600">
-                      View and manage all elections
-                    </Typography>
-                  </Box>
-                </Box>
+          <div className="flex flex-wrap items-center gap-3">
+             <div className="flex bg-[var(--color-surface-container-low)] p-1 rounded-2xl ceramic-card">
+              <button 
+                onClick={() => setViewMode("table")}
+                className={`p-2 rounded-xl transition-all duration-300 flex items-center gap-2 px-4 shadow-none border-none ${viewMode === 'table' ? 'bg-white/10 shadow-glow text-[var(--color-primary)]' : 'text-[var(--color-on-surface-variant)] opacity-50 hover:bg-white/5'}`}
+              >
+                <Icon name="reorder" className="text-xl" />
+                <span className="text-xs font-label uppercase tracking-widest font-bold">List</span>
+              </button>
+              <button 
+                onClick={() => setViewMode("cards")}
+                className={`p-2 rounded-xl transition-all duration-300 flex items-center gap-2 px-4 shadow-none border-none ${viewMode === 'cards' ? 'bg-white/10 shadow-glow text-[var(--color-primary)]' : 'text-[var(--color-on-surface-variant)] opacity-50 hover:bg-white/5'}`}
+              >
+                <Icon name="grid_view" className="text-xl" />
+                <span className="text-xs font-label uppercase tracking-widest font-bold">Grid</span>
+              </button>
+            </div>
+            
+            <Button onClick={fetchElections} variant="secondary" icon="refresh" className="p-3">Sync</Button>
+            <Button onClick={() => navigate("/admin/create-election")} variant="primary" icon="add">Deploy Cycle</Button>
+          </div>
+        </div>
 
-                {/* Centered Action Buttons */}
-                <Box className="flex items-center justify-center space-x-3 mb-8">
-                  <Button
-                    onClick={handleCreateElection}
-                    startIcon={<Add />}
-                    sx={{
-                      px: 4,
-                      py: 1.5,
-                      borderRadius: 3,
-                      background: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-                      color: "white",
-                      fontWeight: 600,
-                      textTransform: "none",
-                      "&:hover": {
-                        background: "linear-gradient(135deg, #7c3aed, #6d28d9)",
-                        transform: "translateY(-2px)",
-                        boxShadow: "0 8px 25px rgba(139, 92, 246, 0.3)",
-                      },
-                    }}
-                  >
-                    Create New Election
-                  </Button>
-                  <Tooltip title="Refresh">
-                    <IconButton
-                      onClick={handleRefresh}
-                      sx={{
-                        backgroundColor: "rgba(139, 92, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(139, 92, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <Refresh className="text-purple-600" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Filter">
-                    <IconButton
-                      sx={{
-                        backgroundColor: "rgba(139, 92, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(139, 92, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <FilterList className="text-purple-600" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Search">
-                    <IconButton
-                      sx={{
-                        backgroundColor: "rgba(139, 92, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(139, 92, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <Search className="text-purple-600" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip
-                    title={viewMode === "table" ? "Card View" : "Table View"}
-                  >
-                    <IconButton
-                      onClick={() =>
-                        setViewMode(viewMode === "table" ? "cards" : "table")
-                      }
-                      sx={{
-                        backgroundColor: "rgba(139, 92, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(139, 92, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      {viewMode === "table" ? (
-                        <GridView className="text-purple-600" />
-                      ) : (
-                        <ViewList className="text-purple-600" />
-                      )}
-                    </IconButton>
-                  </Tooltip>
-                </Box>
-              </Box>
+        {/* Stats Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <StatCard label="Total Nodes" value={stats.total} icon="account_tree" color="from-indigo-500 to-blue-600" delay={0.1} subtitle="Registrations on-chain" />
+          <StatCard label="Scheduled" value={stats.upcoming} icon="event" color="from-amber-400 to-orange-500" delay={0.2} subtitle="Pending activation" />
+          <StatCard label="Live Broadcast" value={stats.ongoing} icon="rocket_launch" color="from-emerald-400 to-teal-500" delay={0.3} subtitle="Currently collecting" />
+          <StatCard label="Archived" value={stats.completed} icon="auto_stories" color="from-slate-500 to-slate-700" delay={0.4} subtitle="Immutable records" />
+        </div>
 
-              {/* Centered Statistics Cards */}
-              <Box className="flex justify-center mb-8">
-                <Box sx={{ maxWidth: 1200, width: "100%" }}>
-                  <Grid container spacing={2} justifyContent="center">
-                    {[
-                      {
-                        label: "Total Elections",
-                        value: stats.total,
-                        icon: <Event />,
-                        gradient: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-                        bgIcon: <HowToVote />,
-                        subtitle: "All created elections",
-                      },
-                      {
-                        label: "Upcoming",
-                        value: stats.upcoming,
-                        icon: <Schedule />,
-                        gradient: "linear-gradient(135deg, #f59e0b, #d97706)",
-                        bgIcon: <HourglassTop />,
-                        subtitle: "Yet to start",
-                      },
-                      {
-                        label: "Ongoing",
-                        value: stats.ongoing,
-                        icon: <PlayArrow />,
-                        gradient: "linear-gradient(135deg, #10b981, #059669)",
-                        bgIcon: <HowToReg />,
-                        subtitle: "In progress",
-                      },
-                      {
-                        label: "Completed",
-                        value: stats.completed,
-                        icon: <CheckCircle />,
-                        gradient: "linear-gradient(135deg, #3b82f6, #2563eb)",
-                        bgIcon: <TaskAlt />,
-                        subtitle: "Successfully ended",
-                      },
-                    ].map((stat, index) => (
-                      <Grid item xs={12} sm={6} md={3} key={index}>
-                        <Grow in timeout={400 + index * 200}>
-                          <Paper
-                            elevation={3}
-                            sx={{
-                              borderRadius: 4,
-                              background: "rgba(255,255,255,0.95)",
-                              backdropFilter: "blur(20px)",
-                              border: "1px solid rgba(255,255,255,0.2)",
-                              overflow: "hidden",
-                              position: "relative",
-                              maxWidth: 280,
-                              minWidth: 280,
-                              transition: "all 0.3s ease",
-                              "&:hover": {
-                                transform: "translateY(-8px) scale(1.02)",
-                                boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
-                              },
-                            }}
-                          >
-                            {/* Background Pattern */}
-                            <Box
-                              sx={{
-                                position: "absolute",
-                                top: 0,
-                                right: 0,
-                                width: "100px",
-                                height: "100px",
-                                background: stat.gradient,
-                                borderRadius: "0 0 0 100px",
-                                opacity: 0.1,
-                              }}
-                            />
-
-                            {/* Background Icon */}
-                            <Box
-                              sx={{
-                                position: "absolute",
-                                top: 16,
-                                right: 16,
-                                opacity: 0.1,
-                                fontSize: "4rem",
-                                background: stat.gradient,
-                                WebkitBackgroundClip: "text",
-                                WebkitTextFillColor: "transparent",
-                              }}
-                            >
-                              {stat.bgIcon}
-                            </Box>
-
-                            {/* Horizontal Layout */}
-                            <CardContent
-                              sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 2,
-                                p: 3,
-                                position: "relative",
-                                zIndex: 1,
-                              }}
-                            >
-                              {/* Icon on Left */}
-                              <Box
-                                sx={{
-                                  width: 48,
-                                  height: 48,
-                                  borderRadius: 2,
-                                  background: stat.gradient,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  color: "white",
-                                  boxShadow: "0 6px 20px rgba(0,0,0,0.1)",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {stat.icon}
-                              </Box>
-
-                              {/* Content on Right */}
-                              <Box>
-                                <Typography
-                                  variant="h5"
-                                  className="font-bold text-gray-800 leading-snug"
-                                >
-                                  {typeof stat.value === "number"
-                                    ? stat.value.toLocaleString()
-                                    : stat.value}
-                                </Typography>
-                                <Typography
-                                  variant="subtitle1"
-                                  className="font-medium text-gray-700"
-                                >
-                                  {stat.label}
-                                </Typography>
-                                <Typography
-                                  variant="caption"
-                                  className="text-gray-500"
-                                >
-                                  {stat.subtitle}
-                                </Typography>
-                              </Box>
-                            </CardContent>
-                          </Paper>
-                        </Grow>
-                      </Grid>
-                    ))}
-                  </Grid>
-                </Box>
-              </Box>
-
-              {/* Centered Content Area */}
-              <Box className="flex justify-center flex-1">
-                <Box sx={{ maxWidth: 1400, width: "100%" }}>
-                  {elections.length === 0 ? (
-                    <Fade in timeout={800}>
-                      <Box className="flex justify-center">
-                        <Paper
-                          elevation={24}
-                          sx={{
-                            borderRadius: 4,
-                            background: "rgba(255,255,255,0.95)",
-                            backdropFilter: "blur(20px)",
-                            border: "1px solid rgba(255,255,255,0.2)",
-                            p: 8,
-                            textAlign: "center",
-                            maxWidth: 600,
-                            width: "100%",
-                          }}
+        {/* Content Area */}
+        <div className="flex-1 flex flex-col h-full">
+          <AnimatePresence mode="wait">
+            {elections.length === 0 ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="ceramic-card flex flex-col items-center justify-center p-20 text-center flex-1"
+              >
+                <div className="w-24 h-24 rounded-full bg-[var(--color-surface-container-high)] flex items-center justify-center mb-6 opacity-30">
+                  <Icon name="search_off" className="text-6xl" />
+                </div>
+                <h3 className="text-2xl font-headline mb-4 opacity-50 text-[var(--color-on-surface)]">No Active Nodes Detected</h3>
+                <p className="max-w-md mx-auto text-[var(--color-on-surface-variant)] opacity-40 mb-10 leading-relaxed">
+                  The network is currently idle. Initialize a new voting cycle to begin the consensus process.
+                </p>
+                <Button onClick={() => navigate("/admin/create-election")} variant="primary" icon="add" className="px-10">Deploy New Cycle</Button>
+              </motion.div>
+            ) : viewMode === "table" ? (
+              <motion.div
+                key="table"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="ceramic-card overflow-hidden"
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr className="bg-[var(--color-surface-container-low)] text-left">
+                        <th className="px-8 py-5 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] opacity-50">Node Title</th>
+                        <th className="px-8 py-5 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] opacity-50 text-center">Protocol Status</th>
+                        <th className="px-8 py-5 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] opacity-50">Temporal Range</th>
+                        <th className="px-8 py-5 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] opacity-50 text-right">Operational Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 font-body">
+                      {elections.map((election, idx) => (
+                        <motion.tr 
+                          key={election.id}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: idx * 0.05 }}
+                          className="group hover:bg-white/5 transition-colors cursor-pointer"
                         >
-                          <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full flex items-center justify-center">
-                            <Event className="text-gray-400 text-4xl" />
-                          </Box>
-                          <Typography
-                            variant="h5"
-                            className="text-gray-600 mb-3"
+                          <td className="px-8 py-6" onClick={() => navigate(`/election/${election.id}`)}>
+                            <div className="flex items-center gap-4">
+                              <div className="w-12 h-12 rounded-2xl bg-[var(--color-surface-container-high)] flex items-center justify-center text-[var(--color-primary)] group-hover:scale-110 transition-transform">
+                                <Icon name="how_to_vote" />
+                              </div>
+                              <span className="font-medium text-lg text-[var(--color-on-surface)]">{election.title}</span>
+                            </div>
+                          </td>
+                          <td className="px-8 py-6 text-center">
+                            <div className="inline-flex">
+                              <StatusChip status={election.status} />
+                            </div>
+                          </td>
+                          <td className="px-8 py-6" onClick={() => navigate(`/election/${election.id}`)}>
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-sm font-medium text-[var(--color-on-surface)]">
+                                {format(new Date(election.startTime), "MMM d, HH:mm")} — {format(new Date(election.endTime), "HH:mm")}
+                              </span>
+                              <span className="text-[10px] uppercase font-label tracking-tighter text-[var(--color-on-surface-variant)] opacity-40">UTC Calibration</span>
+                            </div>
+                          </td>
+                          <td className="px-8 py-6 text-right">
+                             <div className="flex items-center justify-end gap-2">
+                                <Button 
+                                  variant="ghost" 
+                                  icon="visibility" 
+                                  onClick={(e) => { e.stopPropagation(); navigate(`/election/${election.id}`); }}
+                                  className="p-2 h-10 w-10 min-w-10 rounded-xl"
+                                />
+                                
+                                {election.status === "upcoming" && (
+                                  <Button 
+                                    variant="glass" 
+                                    icon="play_arrow" 
+                                    onClick={(e) => { e.stopPropagation(); handleStart(election.id); }}
+                                    className="p-2 h-10 w-10 min-w-10 rounded-xl text-emerald-400"
+                                  />
+                                )}
+
+                                {election.status === "active" && (
+                                  <Button 
+                                    variant="glass" 
+                                    icon="stop" 
+                                    onClick={(e) => { e.stopPropagation(); handleEnd(election.id); }}
+                                    className="p-2 h-10 w-10 min-w-10 rounded-xl text-amber-400"
+                                  />
+                                )}
+
+                                <Button 
+                                  variant="ghost" 
+                                  icon="delete" 
+                                  onClick={(e) => { e.stopPropagation(); handleDelete(election.id); }}
+                                  className="p-2 h-10 w-10 min-w-10 rounded-xl text-red-500/50 hover:text-red-500 hover:bg-red-500/10"
+                                />
+                             </div>
+                          </td>
+                        </motion.tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="cards"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+              >
+                {elections.map((election, idx) => (
+                  <motion.div
+                    key={election.id}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: idx * 0.1 }}
+                    className="ceramic-card group p-1 flex flex-col h-full hover:scale-[1.02] transition-transform"
+                    onClick={() => navigate(`/election/${election.id}`)}
+                  >
+                    <div className="p-6 pb-4 flex-1">
+                      <div className="flex items-start justify-between mb-6">
+                         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/20 to-transparent flex items-center justify-center text-[var(--color-primary)]">
+                            <Icon name="verified_user" className="text-3xl" />
+                         </div>
+                         <StatusChip status={election.status} />
+                      </div>
+                      <h3 className="text-2xl font-headline tracking-tight text-[var(--color-on-surface)] mb-2 group-hover:text-[var(--color-primary)] transition-colors line-clamp-2">
+                        {election.title}
+                      </h3>
+                      <div className="space-y-4 pt-4 border-t border-white/5">
+                        <div className="flex items-center gap-3">
+                          <Icon name="event_available" className="text-emerald-400/70" />
+                          <div className="flex flex-col">
+                            <span className="text-[10px] font-label uppercase text-[var(--color-on-surface-variant)] opacity-40 tracking-widest">Start Time</span>
+                            <span className="text-sm font-medium">{format(new Date(election.startTime), "PPP · HH:mm")}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Icon name="event_busy" className="text-amber-400/70" />
+                          <div className="flex flex-col">
+                            <span className="text-[10px] font-label uppercase text-[var(--color-on-surface-variant)] opacity-40 tracking-widest">End Time</span>
+                            <span className="text-sm font-medium">{format(new Date(election.endTime), "PPP · HH:mm")}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="p-4 bg-[var(--color-surface-container-low)] rounded-b-[20px] flex items-center gap-2">
+                        <Button 
+                          variant="secondary" 
+                          icon="visibility" 
+                          onClick={(e) => { e.stopPropagation(); navigate(`/election/${election.id}`); }}
+                          className="flex-1 py-2 text-xs"
+                        >
+                          Inspect
+                        </Button>
+                        
+                        {election.status === "upcoming" && (
+                          <Button 
+                            variant="glass" 
+                            icon="play_arrow" 
+                            onClick={(e) => { e.stopPropagation(); handleStart(election.id); }}
+                            className="py-2 text-xs text-emerald-400 flex-1"
                           >
-                            No Elections Found
-                          </Typography>
-                          <Typography
-                            variant="body1"
-                            className="text-gray-500 mb-6"
-                          >
-                            No elections have been created yet. Create your
-                            first election to get started.
-                          </Typography>
-                          <Button
-                            onClick={handleCreateElection}
-                            startIcon={<Add />}
-                            sx={{
-                              px: 4,
-                              py: 1.5,
-                              borderRadius: 3,
-                              background:
-                                "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-                              color: "white",
-                              fontWeight: 600,
-                              textTransform: "none",
-                              "&:hover": {
-                                background:
-                                  "linear-gradient(135deg, #7c3aed, #6d28d9)",
-                                transform: "translateY(-2px)",
-                                boxShadow: "0 8px 25px rgba(139, 92, 246, 0.3)",
-                              },
-                            }}
-                          >
-                            Create First Election
+                            Launch
                           </Button>
-                        </Paper>
-                      </Box>
-                    </Fade>
-                  ) : viewMode === "table" ? (
-                    <Fade in timeout={800}>
-                      <Paper
-                        elevation={24}
-                        sx={{
-                          borderRadius: 4,
-                          background: "rgba(255,255,255,0.95)",
-                          backdropFilter: "blur(20px)",
-                          border: "1px solid rgba(255,255,255,0.2)",
-                          overflow: "hidden",
-                        }}
-                      >
-                        {/* Table Header */}
-                        <Box
-                          sx={{
-                            background:
-                              "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-                            p: 4,
-                            position: "relative",
-                            textAlign: "center",
-                          }}
-                        >
-                          <Box className="flex items-center justify-center space-x-4">
-                            <Box className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                              <Event className="text-white" />
-                            </Box>
-                            <Box>
-                              <Typography
-                                variant="h5"
-                                className="font-bold text-white mb-1"
-                              >
-                                All Elections
-                              </Typography>
-                              <Typography
-                                variant="body2"
-                                className="text-purple-100"
-                              >
-                                {elections.length} election
-                                {elections.length !== 1 ? "s" : ""} in the
-                                system
-                              </Typography>
-                            </Box>
-                          </Box>
+                        )}
 
-                          {/* Decorative elements */}
-                          <Box className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></Box>
-                          <Box className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></Box>
-                        </Box>
+                        {election.status === "active" && (
+                          <Button 
+                            variant="glass" 
+                            icon="stop" 
+                            onClick={(e) => { e.stopPropagation(); handleEnd(election.id); }}
+                            className="py-2 text-xs text-amber-400 flex-1"
+                          >
+                            Terminate
+                          </Button>
+                        )}
 
-                        {/* Centered Table */}
-                        <Box sx={{ p: 4 }}>
-                          <TableContainer>
-                            <Table
-                              sx={{
-                                "& .MuiTableHead-root": {
-                                  "& .MuiTableCell-root": {
-                                    background:
-                                      "linear-gradient(135deg, #f8fafc, #e2e8f0)",
-                                    fontWeight: 700,
-                                    fontSize: "1rem",
-                                    color: "#374151",
-                                    borderBottom: "2px solid #e5e7eb",
-                                    textAlign: "center",
-                                  },
-                                },
-                                "& .MuiTableBody-root": {
-                                  "& .MuiTableRow-root": {
-                                    transition: "all 0.3s ease",
-                                    "&:hover": {
-                                      backgroundColor:
-                                        "rgba(139, 92, 246, 0.05)",
-                                      transform: "scale(1.01)",
-                                    },
-                                  },
-                                  "& .MuiTableCell-root": {
-                                    borderBottom: "1px solid #f3f4f6",
-                                    py: 3,
-                                    textAlign: "center",
-                                    fontSize: "0.95rem",
-                                  },
-                                },
-                              }}
-                            >
-                              <TableHead>
-                                <TableRow>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <Event className="text-purple-600" />
-                                      <span>Election Title</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <Timeline className="text-blue-600" />
-                                      <span>Status</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <CalendarToday className="text-green-600" />
-                                      <span>Start Time</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <AccessTime className="text-orange-600" />
-                                      <span>End Time</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>Actions</TableCell>
-                                </TableRow>
-                              </TableHead>
-                              <TableBody>
-                                {elections.map((election, index) => (
-                                  <Grow
-                                    in
-                                    timeout={600 + index * 200}
-                                    key={election.id}
-                                  >
-                                    <TableRow>
-                                      <TableCell>
-                                        <Box className="flex items-center justify-center space-x-3">
-                                          <Avatar
-                                            sx={{
-                                              width: 40,
-                                              height: 40,
-                                              background:
-                                                "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-                                            }}
-                                          >
-                                            <Event />
-                                          </Avatar>
-                                          <Typography
-                                            variant="body1"
-                                            className="font-semibold text-gray-800"
-                                          >
-                                            {election.title}
-                                          </Typography>
-                                        </Box>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Chip
-                                          icon={getStatusIcon(election.status)}
-                                          label={
-                                            election.status
-                                              .charAt(0)
-                                              .toUpperCase() +
-                                            election.status.slice(1)
-                                          }
-                                          color={getStatusColor(
-                                            election.status
-                                          )}
-                                          sx={{
-                                            fontWeight: 600,
-                                            borderRadius: 2,
-                                          }}
-                                        />
-                                      </TableCell>
-                                      <TableCell>
-                                        <Typography
-                                          variant="body2"
-                                          className="text-gray-700"
-                                        >
-                                          {new Date(
-                                            election.startDate
-                                          ).toLocaleString()}
-                                        </Typography>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Typography
-                                          variant="body2"
-                                          className="text-gray-700"
-                                        >
-                                          {new Date(
-                                            election.endDate
-                                          ).toLocaleString()}
-                                        </Typography>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Box className="flex items-center justify-center space-x-2">
-                                          <Tooltip title="View Election">
-                                            <IconButton
-                                              onClick={() =>
-                                                handleViewElection(election.id)
-                                              }
-                                              sx={{
-                                                backgroundColor:
-                                                  "rgba(59, 130, 246, 0.1)",
-                                                "&:hover": {
-                                                  backgroundColor:
-                                                    "rgba(59, 130, 246, 0.2)",
-                                                  transform: "scale(1.1)",
-                                                },
-                                              }}
-                                            >
-                                              <Visibility className="text-blue-600" />
-                                            </IconButton>
-                                          </Tooltip>
-
-                                          {election.status === "upcoming" && (
-                                            <Tooltip title="Start Election">
-                                              <IconButton
-                                                onClick={() =>
-                                                  handleStart(election.id)
-                                                }
-                                                sx={{
-                                                  backgroundColor:
-                                                    "rgba(16, 185, 129, 0.1)",
-                                                  "&:hover": {
-                                                    backgroundColor:
-                                                      "rgba(16, 185, 129, 0.2)",
-                                                    transform: "scale(1.1)",
-                                                  },
-                                                }}
-                                              >
-                                                <PlayArrow className="text-green-600" />
-                                              </IconButton>
-                                            </Tooltip>
-                                          )}
-
-                                          {election.status === "active" && (
-                                            <Tooltip title="End Election">
-                                              <IconButton
-                                                onClick={() =>
-                                                  handleEnd(election.id)
-                                                }
-                                                sx={{
-                                                  backgroundColor:
-                                                    "rgba(245, 158, 11, 0.1)",
-                                                  "&:hover": {
-                                                    backgroundColor:
-                                                      "rgba(245, 158, 11, 0.2)",
-                                                    transform: "scale(1.1)",
-                                                  },
-                                                }}
-                                              >
-                                                <Stop className="text-orange-600" />
-                                              </IconButton>
-                                            </Tooltip>
-                                          )}
-
-                                          <Tooltip title="Delete Election">
-                                            <IconButton
-                                              onClick={() =>
-                                                handleDelete(election.id)
-                                              }
-                                              sx={{
-                                                backgroundColor:
-                                                  "rgba(239, 68, 68, 0.1)",
-                                                "&:hover": {
-                                                  backgroundColor:
-                                                    "rgba(239, 68, 68, 0.2)",
-                                                  transform: "scale(1.1)",
-                                                },
-                                              }}
-                                            >
-                                              <Delete className="text-red-600" />
-                                            </IconButton>
-                                          </Tooltip>
-                                        </Box>
-                                      </TableCell>
-                                    </TableRow>
-                                  </Grow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </TableContainer>
-                        </Box>
-                      </Paper>
-                    </Fade>
-                  ) : (
-                    <Fade in timeout={800}>
-                      <Grid container spacing={4}>
-                        {elections.map((election, index) => (
-                          <Grid item xs={12} sm={6} lg={4} key={election.id}>
-                            <Grow in timeout={600 + index * 200}>
-                              <Card
-                                elevation={24}
-                                sx={{
-                                  borderRadius: 4,
-                                  background: "rgba(255,255,255,0.95)",
-                                  backdropFilter: "blur(20px)",
-                                  border: "1px solid rgba(255,255,255,0.2)",
-                                  overflow: "hidden",
-                                  transition: "all 0.3s ease",
-                                  "&:hover": {
-                                    transform: "translateY(-8px) scale(1.02)",
-                                    boxShadow:
-                                      "0 20px 60px rgba(0, 0, 0, 0.15)",
-                                  },
-                                }}
-                              >
-                                {/* Card Header */}
-                                <Box
-                                  sx={{
-                                    background:
-                                      "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-                                    p: 3,
-                                    position: "relative",
-                                  }}
-                                >
-                                  <Box className="flex items-center justify-between">
-                                    <Box className="flex items-center space-x-3">
-                                      <Avatar
-                                        sx={{
-                                          width: 48,
-                                          height: 48,
-                                          background: "rgba(255,255,255,0.2)",
-                                          backdropFilter: "blur(10px)",
-                                        }}
-                                      >
-                                        <Event className="text-white" />
-                                      </Avatar>
-                                      <Box>
-                                        <Typography
-                                          variant="h6"
-                                          className="font-bold text-white"
-                                        >
-                                          {election.title}
-                                        </Typography>
-                                        <Typography
-                                          variant="body2"
-                                          className="text-purple-100"
-                                        >
-                                          Election
-                                        </Typography>
-                                      </Box>
-                                    </Box>
-                                    <Chip
-                                      icon={getStatusIcon(election.status)}
-                                      label={
-                                        election.status
-                                          .charAt(0)
-                                          .toUpperCase() +
-                                        election.status.slice(1)
-                                      }
-                                      sx={{
-                                        backgroundColor:
-                                          "rgba(255,255,255,0.2)",
-                                        color: "white",
-                                        fontWeight: 600,
-                                      }}
-                                    />
-                                  </Box>
-
-                                  {/* Decorative elements */}
-                                  <Box className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></Box>
-                                </Box>
-
-                                <CardContent sx={{ p: 4 }}>
-                                  {/* Election Details */}
-                                  <Box className="space-y-4">
-                                    <Box className="flex items-center space-x-3">
-                                      <Box className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                                        <CalendarToday className="text-green-600" />
-                                      </Box>
-                                      <Box>
-                                        <Typography
-                                          variant="body2"
-                                          className="text-gray-500"
-                                        >
-                                          Start Time
-                                        </Typography>
-                                        <Typography
-                                          variant="body1"
-                                          className="font-semibold text-gray-800"
-                                        >
-                                          {new Date(
-                                            election.startTime
-                                          ).toLocaleString()}
-                                        </Typography>
-                                      </Box>
-                                    </Box>
-
-                                    <Box className="flex items-center space-x-3">
-                                      <Box className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                        <AccessTime className="text-orange-600" />
-                                      </Box>
-                                      <Box>
-                                        <Typography
-                                          variant="body2"
-                                          className="text-gray-500"
-                                        >
-                                          End Time
-                                        </Typography>
-                                        <Typography
-                                          variant="body1"
-                                          className="font-semibold text-gray-800"
-                                        >
-                                          {new Date(
-                                            election.endTime
-                                          ).toLocaleString()}
-                                        </Typography>
-                                      </Box>
-                                    </Box>
-                                  </Box>
-
-                                  {/* Action Buttons */}
-                                  <Box className="mt-6 flex justify-center space-x-2">
-                                    <Tooltip title="View Election">
-                                      <IconButton
-                                        onClick={() =>
-                                          handleViewElection(election.id)
-                                        }
-                                        sx={{
-                                          backgroundColor:
-                                            "rgba(59, 130, 246, 0.1)",
-                                          "&:hover": {
-                                            backgroundColor:
-                                              "rgba(59, 130, 246, 0.2)",
-                                            transform: "scale(1.1)",
-                                          },
-                                        }}
-                                      >
-                                        <Visibility className="text-blue-600" />
-                                      </IconButton>
-                                    </Tooltip>
-
-                                    {election.status === "upcoming" && (
-                                      <Tooltip title="Start Election">
-                                        <IconButton
-                                          onClick={() =>
-                                            handleStart(election.id)
-                                          }
-                                          sx={{
-                                            backgroundColor:
-                                              "rgba(16, 185, 129, 0.1)",
-                                            "&:hover": {
-                                              backgroundColor:
-                                                "rgba(16, 185, 129, 0.2)",
-                                              transform: "scale(1.1)",
-                                            },
-                                          }}
-                                        >
-                                          <PlayArrow className="text-green-600" />
-                                        </IconButton>
-                                      </Tooltip>
-                                    )}
-
-                                    {election.status === "active" && (
-                                      <Tooltip title="End Election">
-                                        <IconButton
-                                          onClick={() =>
-                                            handleEnd(election.id)
-                                          }
-                                          sx={{
-                                            backgroundColor:
-                                              "rgba(245, 158, 11, 0.1)",
-                                            "&:hover": {
-                                              backgroundColor:
-                                                "rgba(245, 158, 11, 0.2)",
-                                              transform: "scale(1.1)",
-                                            },
-                                          }}
-                                        >
-                                          <Stop className="text-orange-600" />
-                                        </IconButton>
-                                      </Tooltip>
-                                    )}
-
-                                    <Tooltip title="Delete Election">
-                                      <IconButton
-                                        onClick={() =>
-                                          handleDelete(election.id)
-                                        }
-                                        sx={{
-                                          backgroundColor:
-                                            "rgba(239, 68, 68, 0.1)",
-                                          "&:hover": {
-                                            backgroundColor:
-                                              "rgba(239, 68, 68, 0.2)",
-                                            transform: "scale(1.1)",
-                                          },
-                                        }}
-                                      >
-                                        <Delete className="text-red-600" />
-                                      </IconButton>
-                                    </Tooltip>
-                                  </Box>
-                                </CardContent>
-                              </Card>
-                            </Grow>
-                          </Grid>
-                        ))}
-                      </Grid>
-                    </Fade>
-                  )}
-                </Box>
-              </Box>
-            </Box>
-          </Fade>
-        </Container>
-      </Box>
-
-      {/* Snackbar for notifications */}
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={4000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbarSeverity}
-          variant="filled"
-          sx={{
-            borderRadius: 3,
-            fontWeight: 500,
-          }}
-        >
-          {snackbarMessage}
-        </Alert>
-      </Snackbar>
-    </Box>
+                        <Button 
+                          variant="ghost" 
+                          icon="delete" 
+                          onClick={(e) => { e.stopPropagation(); handleDelete(election.id); }}
+                          className="p-2 h-10 w-10 min-w-10 rounded-xl text-red-500/50 hover:bg-red-500/10"
+                        />
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+        
+        {/* Footer info */}
+        <div className="mt-12 opacity-30 text-center">
+          <p className="text-xs font-label uppercase tracking-[0.3em]">Consensus Verification Protocol v4.0.2</p>
+        </div>
+      </div>
+    </div>
   );
 };
 

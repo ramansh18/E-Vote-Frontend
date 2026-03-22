@@ -1,16 +1,12 @@
-
 import { useState, useEffect } from "react"
-import { Button, Snackbar, Alert, Typography, Paper, Box, IconButton } from "@mui/material"
-import { LockReset, Verified } from "@mui/icons-material"
 import axios from "axios"
-import { useLocation, useNavigate } from "react-router-dom"
+import { useLocation, useNavigate, Link } from "react-router-dom"
 import OTPInput from "./OTPInput"
 
 function VerifyOTP() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Destructure values from location.state
   const { name, email, password, phone } = location.state || {}
 
   const [formData, setFormData] = useState({
@@ -22,22 +18,12 @@ function VerifyOTP() {
   })
 
   const [loading, setLoading] = useState(false)
-  const [snackbar, setSnackbar] = useState({
-    open: false,
-    message: "",
-    severity: "success",
-  })
+  const [error, setError] = useState("")
+  const [success, setSuccess] = useState("")
   const [timer, setTimer] = useState(60)
 
-  // Handle OTP Timer
   useEffect(() => {
-    // Always start with 60 seconds when component mounts
     setTimer(60)
-
-    // Set timestamp for this session
-    const timestamp = Date.now()
-    localStorage.setItem("otpTimestamp", timestamp.toString())
-
     const interval = setInterval(() => {
       setTimer((prevTime) => {
         if (prevTime <= 1) {
@@ -47,245 +33,125 @@ function VerifyOTP() {
         return prevTime - 1
       })
     }, 1000)
-
     return () => clearInterval(interval)
   }, [])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-
-    if (formData.otp.length !== 6) {
-      setSnackbar({ open: true, message: "OTP must be 6 digits", severity: "warning" })
-      return
-    }
-
+    if (formData.otp.length !== 6) return
+    
     setLoading(true)
+    setError("")
+    setSuccess("")
+    
     try {
       await axios.post(`${import.meta.env.VITE_API_BASE_URL}/api/auth/verify-otp`, formData)
-      setSnackbar({ open: true, message: "Registration successful!", severity: "success" })
+      setSuccess("Node verification successful. Redirecting to entry point...")
       setTimeout(() => navigate("/login"), 1500)
     } catch (error) {
-      setSnackbar({
-        open: true,
-        message: error.response?.data?.message || "OTP verification failed",
-        severity: "error",
-      })
+      setError(error.response?.data?.message || "OTP verification failed")
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   const handleResendOTP = async () => {
     try {
       setLoading(true)
       await axios.post(`${import.meta.env.VITE_API_BASE_URL}/api/auth/resend-otp`, { email: formData.email })
-      setSnackbar({ open: true, message: "OTP resent successfully!", severity: "success" })
-
-      // Update timestamp for the new OTP
-      const timestamp = Date.now()
-      localStorage.setItem("otpTimestamp", timestamp.toString())
-      setTimer(60) // Restart timer for the new OTP
+      setSuccess("New verification hash transmitted.")
+      setTimer(60)
     } catch (error) {
-      setSnackbar({
-        open: true,
-        message: error.response?.data?.message || "Failed to resend OTP",
-        severity: "error",
-      })
+      setError(error.response?.data?.message || "Failed to resend hash")
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-400/10 to-pink-400/10 rounded-full blur-3xl animate-bounce"></div>
-      </div>
-
-      {/* Floating particles */}
-      <div className="absolute inset-0">
-        {[...Array(8)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-2 h-2 bg-blue-400/30 rounded-full animate-ping"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
-            }}
-          ></div>
-        ))}
-      </div>
-
-      <Box className="relative z-10 flex min-h-screen items-center justify-center">
-        <Box className="w-full flex items-center justify-center p-8">
-          <Paper
-            elevation={24}
-            className="w-full max-w-md"
-            sx={{
-              p: 6,
-              borderRadius: 4,
-              background: "linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8))",
-              backdropFilter: "blur(20px)",
-              border: "1px solid rgba(255,255,255,0.2)",
-            }}
+    <div className="min-h-[calc(100vh-80px)] flex items-center justify-center p-8 relative overflow-hidden font-body bg-[#0c0e10]">
+      {/* Background Elements */}
+      <div className="noise-overlay"></div>
+      <div className="radial-orb-tl opacity-50"></div>
+      <div className="radial-orb-br opacity-50"></div>
+      
+      <div className="ceramic-card w-full max-w-[480px] p-12 rounded-[40px] relative z-10 flex flex-col items-center gap-10 shadow-[0_40px_100px_rgba(0,0,0,0.4)]">
+        
+        {/* Header */}
+        <div className="text-center space-y-3 w-full">
+          <button 
+            onClick={() => navigate("/register")}
+            className="flex items-center gap-2 text-primary font-label text-[10px] uppercase tracking-widest hover:text-white transition-colors mb-8 mx-auto"
           >
-            {/* Back Button */}
-            <Box className="flex items-center mb-6">
-              <IconButton
-                onClick={() => navigate("/register")}
-                sx={{
-                  backgroundColor: "rgba(55, 65, 81, 0.1)",
-                  color: "#374151",
-                  "&:hover": {
-                    backgroundColor: "rgba(55, 65, 81, 0.2)",
-                    transform: "scale(1.05)",
-                  },
-                }}
-              >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path
-                    d="M15 18L9 12L15 6"
-                    stroke="#374151"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </IconButton>
-            </Box>
+            <span className="material-symbols-outlined text-sm">arrow_back</span>
+            Back to Registry
+          </button>
+          
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center mx-auto mb-6 shadow-lg shadow-primary/20">
+            <span className="material-symbols-outlined text-white text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>verified_user</span>
+          </div>
+          <h1 className="font-headline font-extrabold text-4xl text-white tracking-tight text-center">Verify Node</h1>
+          <p className="text-slate-500 font-light text-sm tracking-wide text-center">
+            Enter the 6-digit pulse sent to <br/>
+            <span className="text-primary font-medium">{formData.email}</span>
+          </p>
+        </div>
 
-            {/* Form Header */}
-            <Box className="text-center mb-8">
-              <Box className="flex justify-center mb-4">
-                <Box className="relative">
-                  <Verified className="text-5xl text-blue-600" />
-                  <div className="absolute -top-2 -right-2 w-4 h-4 bg-gradient-to-r from-green-400 to-blue-500 rounded-full animate-ping"></div>
-                </Box>
-              </Box>
-              <Typography
-                variant="h4"
-                className="font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-3"
-              >
-                Verify Your Email
-              </Typography>
-              <Typography variant="body1" className="text-gray-600 mb-2">
-                Enter the 6-digit code we sent to
-              </Typography>
-              <Typography variant="body1" className="font-semibold text-blue-600">
-                {formData.email}
-              </Typography>
-            </Box>
+        {/* Status Messages */}
+        {error && (
+          <div className="w-full p-4 rounded-xl bg-red-400/10 border border-red-400/20 text-red-400 text-xs font-label uppercase tracking-widest text-center animate-shake">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div className="w-full p-4 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-label uppercase tracking-widest text-center">
+            {success}
+          </div>
+        )}
 
-            {/* OTP Form */}
-            <Box component="form" onSubmit={handleSubmit} sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <Box className="flex justify-center">
-                <OTPInput value={formData.otp} onChange={(otp) => setFormData({ ...formData, otp })} autoFocus />
-              </Box>
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="w-full space-y-8">
+          <OTPInput value={formData.otp} onChange={(otp) => setFormData({ ...formData, otp })} autoFocus />
 
-              {/* Timer Display */}
-              <Box className="text-center">
-                <Typography variant="body2" className="text-gray-500">
-                  {timer > 0 ? (
-                    <>
-                      Code expires in{" "}
-                      <span className="font-semibold text-blue-600">
-                        {Math.floor(timer / 60)}:{(timer % 60).toString().padStart(2, "0")}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-red-500 font-semibold">Code expired</span>
-                  )}
-                </Typography>
-              </Box>
+          <div className="text-center">
+            <p className={`font-label text-[10px] uppercase tracking-widest ${timer > 0 ? 'text-slate-500' : 'text-red-400'}`}>
+              {timer > 0 ? (
+                <>Protocol window closing in <span className="text-primary font-bold">{Math.floor(timer / 60)}:{(timer % 60).toString().padStart(2, "0")}</span></>
+              ) : (
+                "Verification window expired"
+              )}
+            </p>
+          </div>
 
-              {/* Hidden fields for email and password */}
-              <input type="hidden" name="email" value={formData.email} />
-              <input type="hidden" name="password" value={formData.password} />
+          <button 
+            type="submit" 
+            disabled={loading || formData.otp.length !== 6}
+            className="w-full polished-resin py-5 rounded-2xl text-on-primary-fixed font-headline font-bold text-lg hover:shadow-[0_0_30px_rgba(127,241,222,0.3)] transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:grayscale"
+          >
+            {loading ? "Verifying Pulse..." : "Validate Node"}
+          </button>
 
-              <Button
-                variant="contained"
-                type="submit"
-                fullWidth
-                disabled={loading || formData.otp.length !== 6}
-                sx={{
-                  py: 2.5,
-                  fontSize: 16,
-                  fontWeight: 700,
-                  borderRadius: 3,
-                  textTransform: "none",
-                  background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                  boxShadow: "0 8px 32px rgba(59, 130, 246, 0.3)",
-                  "&:hover": {
-                    background: "linear-gradient(135deg, #2563eb, #7c3aed)",
-                    boxShadow: "0 4px 16px rgba(59, 130, 246, 0.2)",
-                    transform: "translateY(-1px)",
-                  },
-                  "&:disabled": {
-                    background: "linear-gradient(135deg, #9ca3af, #6b7280)",
-                  },
-                }}
-              >
-                {loading ? "Verifying..." : "Verify OTP"}
-              </Button>
-            </Box>
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={handleResendOTP}
+              disabled={loading || timer > 0}
+              className={`font-label text-[10px] uppercase tracking-[0.2em] transition-colors ${timer === 0 ? 'text-primary hover:text-white underline underline-offset-4' : 'text-slate-700'}`}
+            >
+              {timer === 0 ? "Transmit new pulse" : `Pulse cooldown: ${timer}s`}
+            </button>
+          </div>
+        </form>
 
-            {/* Resend Section */}
-            <Box className="text-center mt-6">
-              <Typography variant="body2" className="text-gray-600 mb-3">
-                Didn't receive the code?
-              </Typography>
-              <Button
-                variant="text"
-                onClick={handleResendOTP}
-                disabled={loading || timer > 0}
-                sx={{
-                  fontSize: 14,
-                  fontWeight: 600,
-                  textTransform: "none",
-                  color: timer === 0 ? "#3b82f6" : "#9ca3af",
-                  "&:hover": {
-                    backgroundColor: timer === 0 ? "rgba(59, 130, 246, 0.1)" : "transparent",
-                    transform: timer === 0 ? "translateY(-1px)" : "none",
-                  },
-                  "&:disabled": {
-                    color: "#9ca3af",
-                  },
-                }}
-              >
-                {timer === 0 ? "Resend OTP" : `Resend in ${timer}s`}
-              </Button>
-            </Box>
-
-            {/* Security Note */}
-            <Box className="mt-6 p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200">
-              <Box className="flex items-center space-x-2 mb-2">
-                <LockReset className="text-blue-500 text-sm" />
-                <Typography variant="caption" className="font-semibold text-blue-800">
-                  Security Notice
-                </Typography>
-              </Box>
-              <Typography variant="caption" className="text-blue-700">
-                For your security, this code will expire in 1 minute. Don't share this code with anyone.
-              </Typography>
-            </Box>
-          </Paper>
-        </Box>
-      </Box>
-
-      <Snackbar open={snackbar.open} autoHideDuration={3000} onClose={() => setSnackbar({ ...snackbar, open: false })}>
-        <Alert
-          onClose={() => setSnackbar({ ...snackbar, open: false })}
-          severity={snackbar.severity}
-          sx={{ width: "100%" }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </Box>
+        {/* Footer */}
+        <div className="text-center pt-2 border-t border-white/5 w-full">
+          <p className="text-slate-600 text-[10px] font-label uppercase tracking-widest leading-relaxed">
+            Identity extraction is persistent. <br/>
+            Encryption strength: 256-bit AES
+          </p>
+        </div>
+      </div>
+    </div>
   )
 }
 

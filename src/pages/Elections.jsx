@@ -1,47 +1,15 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import {
-  Card,
-  CardContent,
-  Typography,
-  Button,
-  Snackbar,
-  Alert,
-  CircularProgress,
-  Box,
-  Container,
-  Grid,
-  Chip,
-  TextField,
-  InputAdornment,
-  Fade,
-  Grow,
-  Paper,
-  LinearProgress,
-  Avatar,
-  IconButton,
-  Tabs,
-  Tab,
-  Badge,
-} from "@mui/material"
-import {
-  Search,
-  HowToVote,
-  Schedule,
-  CheckCircle,
-  Timer,
-  People,
-  Visibility,
-  CalendarToday,
-  TrendingUp,
-  Assessment,
-  Warning,
-  Info,
-
-} from "@mui/icons-material"
 import { useNavigate } from "react-router-dom"
 import axios from "axios"
+
+// Custom Icon component using Material Symbols
+const Icon = ({ name, className = "" }) => (
+  <span className={`material-symbols-outlined ${className}`} style={{ fontVariationSettings: "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>
+    {name}
+  </span>
+);
 const Elections = () => {
   const [elections, setElections] = useState([])
   const [filteredElections, setFilteredElections] = useState([])
@@ -302,418 +270,192 @@ const Elections = () => {
 
   if (loading) {
     return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
+      <div className="min-h-screen bg-surface flex items-center justify-center relative overflow-hidden">
+        <div className="noise-overlay" />
+        <div className="radial-orb-tl" />
+        <div className="radial-orb-br" />
+        <div className="text-center relative z-10 transition-all duration-1000 animate-pulse">
+          <div className="w-24 h-24 mx-auto mb-8 polished-resin rounded-[32px] flex items-center justify-center shadow-2xl animate-spin-slow">
+            <Icon name="how_to_vote" className="text-on-primary text-5xl" />
+          </div>
+          <h2 className="text-xl font-label text-primary tracking-[0.2em] uppercase font-bold">
+            Synchronizing Ballots...
+          </h2>
         </div>
-
-        <Box className="relative z-10 flex justify-center items-center min-h-screen">
-          <Box className="text-center">
-            <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center animate-pulse shadow-2xl">
-              <HowToVote className="text-white text-4xl" />
-            </Box>
-            <Typography variant="h5" className="text-gray-700 mb-2">
-              Loading Elections...
-            </Typography>
-            <CircularProgress size={40} sx={{ color: "#3b82f6" }} />
-          </Box>
-        </Box>
-      </Box>
-    )
+      </div>
+    );
   }
 
   return (
-    <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-400/10 to-pink-400/10 rounded-full blur-3xl animate-bounce"></div>
-      </div>
-
-      {/* Floating particles */}
-      <div className="absolute inset-0">
-        {[...Array(25)].map((_, i) => (
+    <div className="min-h-screen bg-surface text-on-surface relative overflow-hidden font-body selection:bg-primary/30">
+      {/* Background Decor */}
+      <div className="noise-overlay" />
+      <div className="radial-orb-tl" />
+      <div className="radial-orb-br" />
+      <div className="particle-field">
+        {[...Array(20)].map((_, i) => (
           <div
             key={i}
-            className="absolute w-2 h-2 bg-blue-400/30 rounded-full animate-ping"
+            className="particle w-1 h-1"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 3}s`,
-              animationDuration: `${2 + Math.random() * 3}s`,
+              animationDuration: `${12 + Math.random() * 18}s`,
+              animationDelay: `${Math.random() * 5}s`,
             }}
-          ></div>
+          />
         ))}
       </div>
 
-      <Container maxWidth="xl" className="relative z-10 py-8">
-        <Fade in timeout={1000}>
-          <div>
-            {/* Header Section */}
-            <Box className="text-center mb-8">
-              <Box className="flex justify-center mb-6">
-                <Box className="relative">
-                  <Box className="w-20 h-20 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center shadow-2xl">
-                    <HowToVote className="text-white text-4xl" />
-                  </Box>
-                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-green-400 to-blue-500 rounded-full animate-ping"></div>
-                </Box>
-              </Box>
-              <Typography
-                variant="h3"
-                className="font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-4"
-              >
-                Elections Dashboard
-              </Typography>
-              <Box className="flex justify-center">
-                <Typography variant="h6" className="text-gray-600 max-w-3xl mx-auto leading-relaxed mb-6">
-                Participate in democratic processes and make your voice heard. View all available elections and cast
-                your vote.
-              </Typography>
-              </Box>
-
-             
-            </Box>
-
-           
-
-            {/* Search and Filter Section */}
-            <Grow in timeout={800}>
-              <Paper
-                elevation={24}
-                sx={{
-                  borderRadius: 4,
-                  background: "rgba(255,255,255,0.95)",
-                  backdropFilter: "blur(20px)",
-                  border: "1px solid rgba(255,255,255,0.2)",
-                  p: 4,
-                  mb: 4,
-                }}
-              >
-                <Grid container spacing={3} alignItems="center" justifyContent="space-between">
-                  
-                  <Grid item xs={12} md={6}>
-                    <Tabs
-                      value={activeTab}
-                      onChange={(e, newValue) => setActiveTab(newValue)}
-                      variant="fullWidth"
-                      TabIndicatorProps={{
-                        style: {
-                          height: 3,
-                          borderRadius: 2,
-                          background: "linear-gradient(45deg, #3b82f6, #8b5cf6)",
-                        },
-                      }}
-                    >
-                      <Tab
-                        label={
-                          <Badge badgeContent={elections.length} color="primary">
-                            All Elections
-                          </Badge>
-                        }
-                        sx={{ fontWeight: 600, textTransform: "none" }}
-                      />
-                      <Tab
-                        label={
-                          <Badge badgeContent={elections.filter((e) => e.status === "active").length} color="success">
-                            Active
-                          </Badge>
-                        }
-                        sx={{ fontWeight: 600, textTransform: "none" }}
-                      />
-                      <Tab
-                        label={
-                          <Badge badgeContent={elections.filter((e) => e.status === "upcoming").length} color="info">
-                            Upcoming
-                          </Badge>
-                        }
-                        sx={{ fontWeight: 600, textTransform: "none" }}
-                      />
-                    </Tabs>
-                  </Grid>
-                  
-                  <Grid item xs={12} md={6}>
-                    <TextField
-                      fullWidth
-                      placeholder="Search elections..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <Search sx={{ color: "#6b7280" }} />
-                          </InputAdornment>
-                        ),
-                      }}
-                      sx={{
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: 3,
-                          background: "rgba(255,255,255,0.8)",
-                          "&:hover fieldset": {
-                            borderColor: "#3b82f6",
-                          },
-                          "&.Mui-focused fieldset": {
-                            borderColor: "#3b82f6",
-                          },
-                        },
-                      }}
-                    />
-                  </Grid>
-                  
-                </Grid>
-              </Paper>
-            </Grow>
-
-            {/* Elections Grid */}
-            {filteredElections.length === 0 ? (
-              <Fade in timeout={1000}>
-                <Paper
-                  elevation={24}
-                  sx={{
-                    borderRadius: 4,
-                    background: "rgba(255,255,255,0.95)",
-                    backdropFilter: "blur(20px)",
-                    border: "1px solid rgba(255,255,255,0.2)",
-                    p: 8,
-                
-                    textAlign: "center",
-                    
-                  }}
-                >
-                  <Box
-                    sx={{
-                      width: 80,
-                      height: 80,
-                      borderRadius: 4,
-                      background: "linear-gradient(135deg, #f59e0b, #d97706)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      mx: "auto",
-                      mb: 3,
-                      boxShadow: "0 8px 32px rgba(245, 158, 11, 0.3)",
-                    }}
-                  >
-                    <Info sx={{ color: "white", fontSize: 40 }} />
-                  </Box>
-                  <Typography variant="h5" className="font-bold text-gray-800 mb-2">
-                    No Elections Found
-                  </Typography>
-                  <Typography variant="body1" className="text-gray-600">
-                    {searchTerm
-                      ? `No elections match your search "${searchTerm}"`
-                      : "There are currently no elections available in this category."}
-                  </Typography>
-                </Paper>
-              </Fade>
-            ) : (
-              <Grid container spacing={4}>
-                {filteredElections.map((election, index) => (
-                  <Grid item xs={12} md={6} lg={4} key={election._id}>
-                    <Grow in timeout={1000 + index * 200}>
-                      <Card
-                        sx={{
-                          borderRadius: 4,
-                          background: "rgba(255,255,255,0.95)",
-                          backdropFilter: "blur(20px)",
-                          border: "1px solid rgba(255,255,255,0.2)",
-                          height: "100%",
-                          width:370,
-                          ml:3,
-                          transition: "all 0.3s ease",
-                          "&:hover": {
-                            transform: "translateY(-8px) scale(1.02)",
-                            boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
-                          },
-                        }}
-                      >
-                        {/* Card Header */}
-                        <Box
-                          sx={{
-                            background: `linear-gradient(135deg, ${getPriorityColor(election.priority)}20, ${getPriorityColor(election.priority)}10)`,
-                            p: 3,
-                            borderBottom: "1px solid rgba(255,255,255,0.2)",
-                          }}
-                        >
-                          <Box className="flex items-start justify-between mb-3">
-                            <Box className="flex-1">
-                              <Typography variant="h6" className="font-bold text-gray-800 mb-2">
-                                {election.title}
-                              </Typography>
-                              <Box className="flex flex-wrap gap-2">
-                                <Chip
-                                  icon={getStatusIcon(election.status)}
-                                  label={election.status.charAt(0).toUpperCase() + election.status.slice(1)}
-                                  color={getStatusColor(election.status)}
-                                  sx={{ fontWeight: 600 }}
-                                />
-                                <Chip
-                                  label={election.category}
-                                  sx={{
-                                    background: `${getPriorityColor(election.priority)}20`,
-                                    color: getPriorityColor(election.priority),
-                                    fontWeight: 600,
-                                  }}
-                                />
-                              </Box>
-                            </Box>
-                            <Avatar
-                              sx={{
-                                width: 48,
-                                height: 48,
-                                background: `linear-gradient(135deg, ${getPriorityColor(election.priority)}, ${getPriorityColor(election.priority)}80)`,
-                                ml: 2,
-                              }}
-                            >
-                              <HowToVote />
-                            </Avatar>
-                          </Box>
-                        </Box>
-
-                        <CardContent sx={{ p: 3, height: "100%", }}>
-                          <Typography variant="body2" className="text-gray-600 mb-4 leading-relaxed">
-                            {election.description}
-                          </Typography>
-
-                          {/* Election Details */}
-                          <Box className="space-y-3 mb-4">
-                            <Box className="flex items-center gap-2">
-                              <CalendarToday sx={{ color: "#6b7280", fontSize: 18 }} />
-                              <Typography variant="body2" className="text-gray-600">
-                                <strong>Start:</strong> {new Date(election.startTime).toLocaleDateString()} at{" "}
-                                {new Date(election.startTime).toLocaleTimeString()}
-                              </Typography>
-                            </Box>
-                            <Box className="flex items-center gap-2">
-                              <Timer sx={{ color: "#6b7280", fontSize: 18 }} />
-                              <Typography variant="body2" className="text-gray-600">
-                                <strong>End:</strong> {new Date(election.endTime).toLocaleDateString()} at{" "}
-                                {new Date(election.endTime).toLocaleTimeString()}
-                              </Typography>
-                            </Box>
-                            {/* {election.status === "active" && (
-                              <Box className="flex items-center gap-2">
-                                <Warning sx={{ color: "#f59e0b", fontSize: 18 }} />
-                                <Typography variant="body2" className="text-amber-600 font-semibold">
-                                  {getTimeRemaining(election.endTime)}
-                                </Typography>
-                              </Box>
-                            )} */}
-                          </Box>
-
-                          {/* Statistics */}
-                          <Box className="space-y-3 mb-4">
-                            <Box className="flex items-center justify-between">
-                              <Box className="flex items-center gap-2">
-                                <People sx={{ color: "#6b7280", fontSize: 18 }} />
-                                <Typography variant="body2" className="text-gray-600">
-                                  {election.candidates > 0 ? `${election.candidates} candidates` : "Referendum"}
-                                </Typography>
-                              </Box>
-                              <Typography variant="body2" className="font-semibold text-gray-800">
-                                {election.totalVotes.toLocaleString()} votes
-                              </Typography>
-                            </Box>
-
-                            {/* {election.status === "active" && (
-                              <Box>
-                                <Box className="flex justify-between items-center mb-2">
-                                  <Typography variant="body2" className="text-gray-600">
-                                    Participation
-                                  </Typography>
-                                  <Typography variant="body2" className="font-semibold text-gray-800">
-                                    {getVotingProgress(election.totalVotes, election.totalVoters).toFixed(1)}%
-                                  </Typography>
-                                </Box>
-                                <LinearProgress
-                                  variant="determinate"
-                                  value={getVotingProgress(election.totalVotes, election.totalVoters)}
-                                  sx={{
-                                    height: 8,
-                                    borderRadius: 4,
-                                    backgroundColor: "rgba(0,0,0,0.1)",
-                                    "& .MuiLinearProgress-bar": {
-                                      borderRadius: 4,
-                                      background: `linear-gradient(45deg, ${getPriorityColor(election.priority)}, ${getPriorityColor(election.priority)}80)`,
-                                    },
-                                  }}
-                                />
-                              </Box>
-                            )} */}
-                          </Box>
-
-                          {/* Action Button */}
-                          <Button
-                            variant="contained"
-                            fullWidth
-                            size="large"
-                            startIcon={election.status === "active" ? <HowToVote /> : <Visibility />}
-                            onClick={() => handleJoinElection(election._id)}
-                            sx={{
-                              mt: "auto",
-                              py: 2,
-                              borderRadius: 3,
-                              fontWeight: 700,
-                              textTransform: "none",
-                              background:
-                                election.status === "active"
-                                  ? "linear-gradient(135deg, #10b981, #059669)"
-                                  : "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                              boxShadow:
-                                election.status === "active"
-                                  ? "0 8px 32px rgba(16, 185, 129, 0.3)"
-                                  : "0 8px 32px rgba(59, 130, 246, 0.3)",
-                              transition: "all 0.3s ease",
-                              "&:hover": {
-                                background:
-                                  election.status === "active"
-                                    ? "linear-gradient(135deg, #059669, #047857)"
-                                    : "linear-gradient(135deg, #2563eb, #7c3aed)",
-                                transform: "translateY(-2px) scale(1.02)",
-                                boxShadow:
-                                  election.status === "active"
-                                    ? "0 12px 40px rgba(16, 185, 129, 0.4)"
-                                    : "0 12px 40px rgba(59, 130, 246, 0.4)",
-                              },
-                            }}
-                          >
-                            {election.status === "active" ? "Vote Now" : "View Details"}
-                          </Button>
-                        </CardContent>
-                      </Card>
-                    </Grow>
-                  </Grid>
-                ))}
-              </Grid>
-            )}
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10">
+        {/* Header Section */}
+        <header className="flex flex-col items-center text-center mb-16 animate-fade-in">
+          <div className="w-20 h-20 polished-resin rounded-[32px] flex items-center justify-center shadow-2xl mb-8 group hover:rotate-12 transition-transform duration-500">
+            <Icon name="how_to_vote" className="text-on-primary text-4xl" />
           </div>
-        </Fade>
-      </Container>
+          <h1 className="text-5xl md:text-7xl font-headline font-black italic tracking-tighter mb-4 bg-gradient-to-b from-on-surface to-on-surface-variant bg-clip-text text-transparent">
+            Elections <span className="text-primary italic">Explorer</span>
+          </h1>
+          <p className="max-w-2xl text-on-surface-variant opacity-60 text-lg leading-relaxed">
+            The decentralized pulse of governance. Engage with active mandates, review upcoming cycles, and exercise your sovereign right.
+          </p>
+        </header>
 
-      {/* Snackbar */}
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={4000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert
-          onClose={() => setSnackbar({ ...snackbar, open: false })}
-          severity={snackbar.severity}
-          sx={{
-            width: "100%",
-            borderRadius: 3,
-            backdropFilter: "blur(20px)",
-            fontWeight: 600,
-          }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </Box>
+        {/* Stats Row */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12 animate-fade-in delay-200">
+           {stats.map((stat, idx) => (
+             <div key={idx} className="ceramic-card p-4 rounded-3xl border border-white/5 flex flex-col items-center">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-2">
+                   <Icon name={stat.icon.type.name === 'HowToVote' ? 'how_to_vote' : stat.icon.type.name === 'Schedule' ? 'schedule' : stat.icon.type.name === 'TrendingUp' ? 'trending_up' : 'assessment'} className="text-primary text-xl" />
+                </div>
+                <div className="text-2xl font-headline font-black tracking-tighter">{stat.value}</div>
+                <div className="text-[10px] font-label uppercase tracking-widest opacity-40">{stat.label}</div>
+             </div>
+           ))}
+        </div>
+
+        {/* Search & Filter Section */}
+        <section className="ceramic-card p-2 rounded-[40px] border border-white/5 mb-12 flex flex-col md:flex-row gap-2 shadow-2xl shadow-black/20 animate-fade-in delay-300">
+          <div className="flex-1 relative group">
+            <Icon name="search" className="absolute left-6 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-40 group-focus-within:text-primary transition-colors" />
+            <input 
+              type="text" 
+              placeholder="Search by title, category or mandate..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full bg-surface-container-low/50 border-none rounded-[32px] py-4 pl-14 pr-6 font-label text-sm tracking-tight focus:ring-2 focus:ring-primary/20 transition-all placeholder:opacity-30"
+            />
+          </div>
+          <div className="flex bg-surface-container-lowest/50 rounded-[32px] p-1.5 gap-1">
+            {['All', 'Active', 'Upcoming'].map((tab, idx) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(idx)}
+                className={`flex-1 md:flex-none px-8 py-3 rounded-[24px] font-label text-[11px] font-bold uppercase tracking-widest transition-all ${
+                  activeTab === idx ? 'bg-primary text-on-primary shadow-lg shadow-primary/20' : 'hover:bg-white/5 opacity-40 hover:opacity-100'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Elections Grid */}
+        {filteredElections.length === 0 ? (
+          <div className="ceramic-card p-20 rounded-[40px] text-center border border-white/5 animate-fade-in">
+            <div className="w-24 h-24 bg-surface-container-high rounded-full flex items-center justify-center mx-auto mb-6 opacity-20">
+              <Icon name="search_off" className="text-5xl" />
+            </div>
+            <h3 className="text-2xl font-headline font-bold mb-2">No mandates found</h3>
+            <p className="opacity-40 max-w-xs mx-auto text-sm">Adjust your filters or search term to discover available voting cycles.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-fade-in delay-500">
+            {filteredElections.map((election) => (
+              <div key={election._id} className="ceramic-card group rounded-[40px] border border-white/5 overflow-hidden hover:scale-[1.02] hover:-translate-y-2 transition-all duration-700 relative">
+                {/* Status Glow */}
+                <div className={`absolute -top-20 -right-20 w-40 h-40 blur-[80px] opacity-10 pointer-events-none ${
+                   election.status === 'active' ? 'bg-primary' : 'bg-primary-container'
+                }`} />
+
+                <div className="p-8 relative z-10">
+                  <div className="flex justify-between items-start mb-6">
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg ${
+                      election.status === 'active' ? 'bg-primary/20 text-primary shadow-primary/20' : 'bg-on-surface/5 text-on-surface-variant opacity-40'
+                    }`}>
+                      <Icon name={getStatusIcon(election.status).props.name || 'how_to_vote'} />
+                    </div>
+                    <div className="text-right">
+                       <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border ${
+                         election.status === 'active' ? 'border-primary/20 bg-primary/10 text-primary' : 'border-white/5 bg-white/5 opacity-40'
+                       }`}>
+                         {election.status}
+                       </span>
+                    </div>
+                  </div>
+
+                  <h3 className="text-2xl font-headline font-extrabold italic tracking-tighter mb-4 line-clamp-2 leading-tight">
+                    {election.title}
+                  </h3>
+                  
+                  <p className="text-sm text-on-surface-variant opacity-60 leading-relaxed mb-8 line-clamp-3 min-h-[4.5rem]">
+                    {election.description}
+                  </p>
+
+                  <div className="space-y-4 mb-10">
+                    <div className="flex items-center gap-3 text-xs opacity-50 font-label tracking-tight">
+                      <Icon name="event" className="text-[16px]" />
+                      <span>Starts {new Date(election.startTime).toLocaleDateString()}</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs opacity-50 font-label tracking-tight">
+                      <Icon name="timer" className="text-[16px]" />
+                      <span>Ends {new Date(election.endTime).toLocaleDateString()}</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs font-label tracking-tight text-primary">
+                      <Icon name="groups" className="text-[16px]" />
+                      <span className="font-bold">{election.candidates} Candidates Verified</span>
+                    </div>
+                  </div>
+
+                  <div className="pt-6 border-t border-white/5 flex items-center justify-between gap-4">
+                    <div className="flex-1">
+                       <div className="text-[9px] uppercase font-black tracking-widest opacity-20 mb-1">PARTICIPATION</div>
+                       <div className="text-lg font-headline font-black tracking-tighter">{election.totalVotes.toLocaleString()} <span className="text-[10px] opacity-30 font-label tracking-widest ml-1">VOTES</span></div>
+                    </div>
+                    <button 
+                      onClick={() => handleJoinElection(election._id)}
+                      className={`px-8 py-4 rounded-2xl font-label text-[11px] font-black uppercase tracking-[0.2em] transition-all shadow-xl ${
+                        election.status === 'active' 
+                        ? 'bg-primary text-on-primary shadow-primary/20 hover:shadow-primary/40 hover:scale-110 active:scale-95' 
+                        : 'bg-surface-container-high border border-white/5 opacity-60 hover:opacity-100'
+                      }`}
+                    >
+                      {election.status === "active" ? "Cast Vote" : "Enter View"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Snackbar / Alerts Portal */}
+      {snackbar.open && (
+        <div className="fixed top-10 left-1/2 -translate-x-1/2 z-[300] animate-bounce-in text-on-surface">
+          <div className={`ceramic-card px-8 py-4 rounded-[20px] shadow-2xl border flex items-center gap-4 ${
+            snackbar.severity === 'error' ? 'border-secondary/20 bg-secondary/10' : 'border-primary/20 bg-primary/10'
+          }`}>
+             <Icon name={snackbar.severity === 'error' ? 'error' : 'check_circle'} className={snackbar.severity === 'error' ? 'text-secondary' : 'text-primary'} />
+             <span className="font-label text-xs font-bold uppercase tracking-[0.1em]">{snackbar.message}</span>
+             <button onClick={() => setSnackbar({ ...snackbar, open: false })}>
+               <Icon name="close" className="text-sm opacity-50 hover:opacity-100" />
+             </button>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 

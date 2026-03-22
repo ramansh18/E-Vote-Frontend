@@ -1,797 +1,270 @@
-"use client"
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { useSelector } from "react-redux";
+import { motion, AnimatePresence } from "framer-motion";
 
-import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
-import axios from "axios"
-import { useSelector } from "react-redux"
-import {
-  Button,
-  CircularProgress,
-  Paper,
-  Typography,
-  Box,
-  Avatar,
-  Chip,
-  Fade,
-  Grow,
-  Grid,
-  CardContent,
-  IconButton,
-  Tooltip,
-  Alert,
-  Snackbar,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Container,
-} from "@mui/material"
-import {
-  CheckCircle,
-  Cancel,
-  Person,
-  Group,
-  Event,
-  AccountBalanceWallet,
-  ArrowBack,
-  Pending,
-  FilterList,
-  Search,
-  Refresh,
-  Assignment,
-  Schedule,
-  Verified,
-  Error as ErrorIcon,
-  Dashboard,
-  Assessment,
-} from "@mui/icons-material"
+// UI Components
+const Icon = ({ name, className = "" }) => <span className={`material-symbols-outlined ${className}`}>{name}</span>;
 
-const RequestApproval = () => {
-  const [requests, setRequests] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [snackbarOpen, setSnackbarOpen] = useState(false)
-  const [snackbarMessage, setSnackbarMessage] = useState("")
-  const [snackbarSeverity, setSnackbarSeverity] = useState("success")
-  const [processingId, setProcessingId] = useState(null)
-  const [stats, setStats] = useState({
-    total: 0,
-    pending: 0,
-    approved: 0,
-    rejected: 0,
-  })
-
-  const token = useSelector((state) => state.auth.token)
-  const navigate = useNavigate()
-
-  // Fetch requests function
-  const fetchRequests = async () => {
-    if (!token) return
-
-    try {
-      setLoading(true)
-      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/candidate/all-requests`, {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      // Filter out approved requests for display, but keep all for stats
-      const allRequests = response.data.requests
-      const filteredRequests = allRequests.filter((request) => request.status === "pending")
-
-      setRequests(filteredRequests)
-
-      // Calculate stats
-      const statsData = {
-        total: allRequests.length,
-        pending: allRequests.filter((r) => r.status === "pending").length,
-        approved: allRequests.filter((r) => r.status === "approved").length,
-        rejected: allRequests.filter((r) => r.status === "rejected").length,
-      }
-      setStats(statsData)
-
-      setLoading(false)
-    } catch (err) {
-      console.error("Error fetching candidate requests:", err)
-      setError("Failed to load requests")
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    if (token) {
-      fetchRequests()
-    }
-  }, [token])
-
-  const handleApprove = async (id) => {
-    try {
-      setProcessingId(id)
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/api/candidate/approve-candidate/${id}`,
-        {},
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      )
-      fetchRequests()
-      showSnackbar("Candidate approved successfully!", "success")
-    } catch (err) {
-      console.error("Approval failed:", err)
-      showSnackbar("Error approving candidate.", "error")
-    } finally {
-      setProcessingId(null)
-    }
-  }
-
-  const handleReject = async (id) => {
-    try {
-      setProcessingId(id)
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/api/candidate/reject-candidate/${id}`,
-        {},
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      )
-      fetchRequests()
-      showSnackbar("Candidate rejected successfully!", "success")
-    } catch (err) {
-      console.error("Rejection failed:", err)
-      showSnackbar("Error rejecting candidate.", "error")
-    } finally {
-      setProcessingId(null)
-    }
-  }
-
-  const showSnackbar = (message, severity) => {
-    setSnackbarMessage(message)
-    setSnackbarSeverity(severity)
-    setSnackbarOpen(true)
-  }
-
-  const handleCloseSnackbar = () => {
-    setSnackbarOpen(false)
-  }
-
-  const handleBackToDashboard = () => {
-    navigate("/admin/dashboard")
-  }
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "approved":
-        return "success"
-      case "rejected":
-        return "error"
-      case "pending":
-        return "warning"
-      default:
-        return "default"
-    }
-  }
-
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case "approved":
-        return <Verified />
-      case "rejected":
-        return <ErrorIcon />
-      case "pending":
-        return <Schedule />
-      default:
-        return <Pending />
-    }
-  }
-
-  if (loading) {
-    return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        </div>
-
-        {/* Centered Loading Content */}
-        <Box className="relative z-10 min-h-screen flex items-center justify-center">
-          <Container maxWidth="sm">
-            <Box className="text-center">
-              <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center animate-pulse shadow-2xl">
-                <Assignment className="text-white text-4xl" />
-              </Box>
-              <Typography variant="h5" className="text-gray-700 mb-2">
-                Loading Candidate Requests...
-              </Typography>
-              <CircularProgress size={40} sx={{ color: "#3b82f6" }} />
-            </Box>
-          </Container>
-        </Box>
-      </Box>
-    )
-  }
-
-  if (error) {
-    return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        </div>
-
-        {/* Centered Error Content */}
-        <Box className="relative z-10 min-h-screen flex items-center justify-center">
-          <Container maxWidth="sm">
-            <Paper
-              elevation={24}
-              sx={{
-                p: 6,
-                borderRadius: 4,
-                background: "rgba(255,255,255,0.95)",
-                backdropFilter: "blur(20px)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                textAlign: "center",
-              }}
-            >
-              <ErrorIcon sx={{ fontSize: 64, color: "#ef4444", mb: 3 }} />
-              <Typography variant="h5" className="text-gray-800 mb-3">
-                Error Loading Requests
-              </Typography>
-              <Typography variant="body1" className="text-gray-600 mb-4">
-                {error}
-              </Typography>
-              <Button
-                variant="contained"
-                onClick={fetchRequests}
-                startIcon={<Refresh />}
-                sx={{
-                  px: 4,
-                  py: 1.5,
-                  borderRadius: 3,
-                  background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                  fontWeight: 600,
-                  textTransform: "none",
-                  "&:hover": {
-                    background: "linear-gradient(135deg, #2563eb, #7c3aed)",
-                    transform: "translateY(-2px)",
-                    boxShadow: "0 8px 25px rgba(59, 130, 246, 0.3)",
-                  },
-                }}
-              >
-                Try Again
-              </Button>
-            </Paper>
-          </Container>
-        </Box>
-      </Box>
-    )
-  }
+const Button = ({ children, onClick, variant = "primary", className = "", icon, disabled = false }) => {
+  const baseStyles = "relative flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-300 overflow-hidden group active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed";
+  const variants = {
+    primary: "polished-resin shadow-glow text-white hover:brightness-110",
+    secondary: "ceramic-card text-[var(--color-on-surface)] hover:bg-[var(--color-surface-container-high)]",
+    emerald: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20",
+    rose: "bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20",
+    ghost: "text-[var(--color-on-surface-variant)] hover:bg-white/5"
+  };
 
   return (
-    <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-400/10 to-pink-400/10 rounded-full blur-3xl animate-bounce"></div>
+    <button onClick={onClick} disabled={disabled} className={`${baseStyles} ${variants[variant]} ${className}`}>
+      {icon && <Icon name={icon} className="text-xl group-hover:rotate-12 transition-transform" />}
+      {children}
+    </button>
+  );
+};
+
+const StatTile = ({ label, value, icon, color, delay }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 10 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay }}
+    className="ceramic-card p-5 flex items-center gap-4 border-l-4 border-opacity-50"
+    style={{ borderColor: `var(--color-${color})` }}
+  >
+    <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-[var(--color-${color})]/10 text-[var(--color-${color})]`}>
+      <Icon name={icon} />
+    </div>
+    <div>
+      <span className="text-[10px] font-label uppercase tracking-widest opacity-40 block">{label}</span>
+      <h3 className="text-2xl font-headline tracking-tighter">{value}</h3>
+    </div>
+  </motion.div>
+);
+
+const RequestApproval = () => {
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [processingId, setProcessingId] = useState(null);
+  const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
+  const [notices, setNotices] = useState([]);
+
+  const token = useSelector((state) => state.auth.token);
+  const navigate = useNavigate();
+
+  const addNotice = (message, type = "success") => {
+    const id = Date.now();
+    setNotices(prev => [...prev, { id, message, type }]);
+    setTimeout(() => setNotices(prev => prev.filter(n => n.id !== id)), 5000);
+  };
+
+  const fetchRequests = async () => {
+    if (!token) return;
+    try {
+      setLoading(true);
+      const host = import.meta.env.VITE_API_BASE_URL;
+      const response = await axios.get(`${host}/api/candidate/all-requests`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      const all = response.data.requests;
+      setRequests(all.filter(r => r.status === "pending"));
+      setStats({
+        total: all.length,
+        pending: all.filter(r => r.status === "pending").length,
+        approved: all.filter(r => r.status === "approved").length,
+        rejected: all.filter(r => r.status === "rejected").length,
+      });
+      setLoading(false);
+    } catch (err) {
+      setError("Failed to sync candidacy data.");
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (token) fetchRequests();
+  }, [token]);
+
+  const handleDecision = async (id, action) => {
+    try {
+      setProcessingId(id);
+      const host = import.meta.env.VITE_API_BASE_URL;
+      const endpoint = action === 'approve' ? 'approve-candidate' : 'reject-candidate';
+      await axios.put(`${host}/api/candidate/${endpoint}/${id}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      addNotice(`Candidacy ${action}d successfully.`, "success");
+      fetchRequests();
+    } catch (err) {
+      addNotice(`Protocol error during ${action}.`, "error");
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  if (loading) return (
+    <div className="min-h-screen bg-[var(--color-surface)] flex flex-col items-center justify-center p-8 relative">
+      <div className="noise-overlay" />
+      <div className="radial-orb-tl opacity-20" />
+      <motion.div animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }}>
+        <Icon name="progress_activity" className="text-4xl text-[var(--color-primary)] opacity-50" />
+      </motion.div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[var(--color-surface)] relative overflow-hidden font-body text-[var(--color-on-surface)]">
+      <div className="noise-overlay pointer-events-none" />
+      <div className="radial-orb-tl opacity-40" />
+      <div className="radial-orb-br opacity-40" />
+      <div className="particle-field h-screen" />
+
+      {/* Notifications */}
+      <div className="fixed top-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 items-center pointer-events-none">
+        <AnimatePresence>
+          {notices.map(notice => (
+            <motion.div
+              key={notice.id}
+              initial={{ y: -20, opacity: 0, scale: 0.9 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className={`px-6 py-3 rounded-2xl glass shadow-2xl flex items-center gap-3 border ${notice.type === 'error' ? 'border-rose-500/30' : 'border-emerald-500/30'}`}
+            >
+              <Icon name={notice.type === 'error' ? 'report' : 'verified'} className={notice.type === 'error' ? 'text-rose-400' : 'text-emerald-400'} />
+              <span className="font-medium">{notice.message}</span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
 
-      {/* Floating particles */}
-      <div className="absolute inset-0">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-2 h-2 bg-blue-400/30 rounded-full animate-ping"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
-            }}
-          ></div>
-        ))}
-      </div>
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+          <div className="flex flex-col gap-2">
+             <button 
+              onClick={() => navigate("/admin/dashboard")}
+              className="flex items-center gap-2 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] hover:text-[var(--color-primary)] transition-colors group mb-2 w-fit"
+            >
+              <Icon name="arrow_back" className="text-sm group-hover:-translate-x-1 transition-transform" />
+              Retreat to Nexus
+            </button>
+            <h1 className="text-5xl font-headline tracking-tighter">
+              Candidacy <span className="text-[var(--color-primary)] font-medium">Review</span>
+            </h1>
+            <p className="opacity-60 font-body">Authorize or decline protocol participants for upcoming consensus cycles.</p>
+          </div>
+          <Button onClick={fetchRequests} variant="secondary" icon="refresh">Sync Registry</Button>
+        </div>
 
-      {/* Centered Main Content */}
-      <Box className="relative z-10 min-h-screen flex flex-col">
-        <Container maxWidth="xl" sx={{ flex: 1, display: "flex", flexDirection: "column", py: 4 }}>
-          <Fade in timeout={1000}>
-            <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
-              {/* Centered Header Section */}
-              <Box className="text-center mb-8">
-                <Box className="flex items-center justify-center mb-6">
-                  <IconButton
-                    onClick={handleBackToDashboard}
-                    sx={{
-                      mr: 3,
-                      background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                      color: "white",
-                      "&:hover": {
-                        background: "linear-gradient(135deg, #2563eb, #7c3aed)",
-                        transform: "scale(1.1)",
-                      },
-                      transition: "all 0.3s ease",
-                    }}
-                  >
-                    <ArrowBack />
-                  </IconButton>
-                  <Box>
-                    <Typography
-                      variant="h3"
-                      className="font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2"
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <StatTile label="Awaiting Review" value={stats.pending} icon="pending" color="primary" delay={0.1} />
+          <StatTile label="Authorized Nodes" value={stats.approved} icon="check_circle" color="primary" delay={0.2} />
+          <StatTile label="Declined Fragments" value={stats.rejected} icon="cancel" color="primary" delay={0.3} />
+          <StatTile label="Throughput" value={stats.total} icon="analytics" color="primary" delay={0.4} />
+        </div>
+
+        {/* Request Table */}
+        <div className="ceramic-card overflow-hidden">
+          {requests.length === 0 ? (
+            <div className="p-20 text-center flex flex-col items-center">
+              <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6 opacity-20">
+                <Icon name="inbox_customize" className="text-5xl" />
+              </div>
+              <h3 className="text-2xl font-headline opacity-40">Static Registry</h3>
+              <p className="text-[var(--color-on-surface-variant)] opacity-30 mt-2 font-body">No pending candidacy broadcasts detected.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="bg-white/5 text-left">
+                    <th className="px-8 py-5 text-[10px] font-label uppercase tracking-widest opacity-40">Participant Identity</th>
+                    <th className="px-8 py-5 text-[10px] font-label uppercase tracking-widest opacity-40">Entity / Party</th>
+                    <th className="px-8 py-5 text-[10px] font-label uppercase tracking-widest opacity-40">Consensus Cycle</th>
+                    <th className="px-8 py-5 text-[10px] font-label uppercase tracking-widest opacity-40">Wallet Fragment</th>
+                    <th className="px-8 py-5 text-[10px] font-label uppercase tracking-widest opacity-40 text-center">Protocol Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {requests.map((request, idx) => (
+                    <motion.tr 
+                      key={request._id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.05 }}
+                      className="group hover:bg-white/5 transition-colors"
                     >
-                      Candidate Requests
-                    </Typography>
-                    <Typography variant="h6" className="text-gray-600">
-                      Review and manage candidate applications
-                    </Typography>
-                  </Box>
-                </Box>
+                      <td className="px-8 py-6">
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-xl polished-resin shadow-glow flex items-center justify-center text-white font-bold">
+                            {request.userId?.name?.charAt(0) || "U"}
+                          </div>
+                          <div>
+                            <span className="block font-medium">{request.userId?.name || "Unknown Fragment"}</span>
+                            <span className="text-[10px] opacity-40 font-mono">{request._id.slice(-8)}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-8 py-6">
+                        <div className="flex items-center gap-2">
+                          <Icon name="account_tree" className="text-sm opacity-30" />
+                          <span className="text-sm">{request.party || "Independent"}</span>
+                        </div>
+                      </td>
+                      <td className="px-8 py-6">
+                        <div className="flex items-center gap-2">
+                          <Icon name="event" className="text-sm opacity-30 text-[var(--color-primary)]" />
+                          <span className="text-sm">{request.electionId?.title || "Cycle Unknown"}</span>
+                        </div>
+                      </td>
+                      <td className="px-8 py-6">
+                        <span className="text-[10px] font-mono opacity-30 group-hover:opacity-100 transition-opacity">
+                          {request.walletAddress?.slice(0, 16) || "Cipher Error"}...
+                        </span>
+                      </td>
+                      <td className="px-8 py-6">
+                        <div className="flex items-center justify-center gap-2">
+                          <Button 
+                            variant="emerald" 
+                            icon={processingId === request._id ? "sync" : "verified_user"} 
+                            disabled={processingId === request._id}
+                            onClick={() => handleDecision(request._id, 'approve')}
+                            className="px-4 py-2"
+                          >
+                           <span className="text-xs font-label uppercase tracking-widest font-bold">Authorize</span>
+                          </Button>
+                          <Button 
+                            variant="rose" 
+                            icon={processingId === request._id ? "sync" : "gpp_bad"} 
+                            disabled={processingId === request._id}
+                            onClick={() => handleDecision(request._id, 'reject')}
+                            className="px-4 py-2"
+                          >
+                            <span className="text-xs font-label uppercase tracking-widest font-bold">Decline</span>
+                          </Button>
+                        </div>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+        
+        {/* Footer info */}
+        <div className="mt-12 text-center">
+           <p className="text-[10px] font-label uppercase tracking-[0.4em] opacity-20 italic">
+             Review protocol v4.2 · Secure Consensus Layer
+           </p>
+        </div>
+      </div>
+    </div>
+  );
+};
 
-               
-              </Box>
-
-              {/* Centered Statistics Cards */}
-        <Box className="flex mb-8 ml-10">
-  <Box sx={{ maxWidth: 1200, width: "100%" }}>
-    <Grid container spacing={2} justifyContent="center">
-      {[
-        {
-          label: "Total Requests",
-          value: stats.total,
-          icon: <Assignment fontSize="medium" />,
-          gradient: "linear-gradient(135deg, #6366f1, #4338ca)", // Bolder indigo
-          bgIcon: <Assignment />,
-          subtitle: "All submissions",
-        },
-        {
-          label: "Pending Review",
-          value: stats.pending,
-          icon: <Schedule fontSize="medium" />,
-          gradient: "linear-gradient(135deg, #f43f5e, #be123c)", // Strong rose/red
-          bgIcon: <Schedule />,
-          subtitle: "Awaiting decision",
-        },
-        {
-          label: "Approved",
-          value: stats.approved,
-          icon: <CheckCircle fontSize="medium" />,
-          gradient: "linear-gradient(135deg, #14b8a6, #0f766e)", // Bold teal
-          bgIcon: <CheckCircle />,
-          subtitle: "Marked valid",
-        },
-        {
-          label: "Rejected",
-          value: stats.rejected,
-          icon: <Cancel fontSize="medium" />,
-          gradient: "linear-gradient(135deg, #f97316, #c2410c)", // Strong orange
-          bgIcon: <Cancel />,
-          subtitle: "Declined",
-        },
-      ].map((stat, index) => (
-        <Grid item xs={12} sm={6} md={3} key={index}>
-          <Grow in timeout={400 + index * 200}>
-         <Paper
-  elevation={3}
-  sx={{
-    borderRadius: 4,
-    background: "rgba(255,255,255,0.95)",
-    backdropFilter: "blur(20px)",
-    border: "1px solid rgba(255,255,255,0.2)",
-    overflow: "hidden",
-    position: "relative",
-    width: 278,
-    height: 132, // Ensures uniform height
-    display: "flex",
-    alignItems: "center",
-    transition: "all 0.3s ease",
-    "&:hover": {
-      transform: "translateY(-8px) scale(1.02)",
-      boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
-    },
-  }}
->
-
-
-              {/* Background Pattern */}
-              <Box
-                sx={{
-                  position: "absolute",
-                  top: 0,
-                  right: 0,
-                  width: "100px",
-                  height: "100px",
-                  background: stat.gradient,
-                  borderRadius: "0 0 0 100px",
-                  opacity: 0.15,
-                }}
-              />
-
-              {/* Background Icon */}
-              <Box
-                sx={{
-                  position: "absolute",
-                  top: 16,
-                  right: 16,
-                  opacity: 0.12,
-                  fontSize: "4rem",
-                  background: stat.gradient,
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                {stat.bgIcon}
-              </Box>
-
-              {/* Horizontal Layout */}
-              <CardContent
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 2,
-                  p: 3,
-                  position: "relative",
-                  zIndex: 1,
-                }}
-              >
-                {/* Icon */}
-                <Box
-                  sx={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 2,
-                    background: stat.gradient,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "white",
-                    boxShadow: "0 6px 20px rgba(0,0,0,0.1)",
-                    flexShrink: 0,
-                  }}
-                >
-                  {stat.icon}
-                </Box>
-
-                {/* Content */}
-                <Box>
-                  <Typography
-                    variant="h5"
-                    className="font-bold text-gray-800 leading-snug"
-                  >
-                    {typeof stat.value === "number"
-                      ? stat.value.toLocaleString()
-                      : stat.value}
-                  </Typography>
-                  <Typography
-                    variant="subtitle1"
-                    className="font-medium text-gray-700"
-                  >
-                    {stat.label}
-                  </Typography>
-                  <Typography variant="caption" className="text-gray-600">
-                    {stat.subtitle}
-                  </Typography>
-                </Box>
-              </CardContent>
-            </Paper>
-          </Grow>
-        </Grid>
-      ))}
-    </Grid>
-  </Box>
-</Box>
-
-
-
-
-
-              {/* Centered Content Area */}
-              <Box className="flex justify-center flex-1">
-                <Box sx={{ maxWidth: 1400, width: "100%" }}>
-                  {requests.length === 0 ? (
-                    <Fade in timeout={800}>
-                      <Box className="flex justify-center">
-                        <Paper
-                          elevation={24}
-                          sx={{
-                            borderRadius: 4,
-                            background: "rgba(255,255,255,0.95)",
-                            backdropFilter: "blur(20px)",
-                            border: "1px solid rgba(255,255,255,0.2)",
-                            p: 8,
-                            textAlign: "center",
-                            maxWidth: 600,
-                            width: "100%",
-                          }}
-                        >
-                          <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full flex items-center justify-center">
-                            <Assignment className="text-gray-400 text-4xl" />
-                          </Box>
-                          <Typography variant="h5" className="text-gray-600 mb-3">
-                            No Pending Requests
-                          </Typography>
-                          <Typography variant="body1" className="text-gray-500">
-                            All candidate requests have been processed. New requests will appear here for your review.
-                          </Typography>
-                        </Paper>
-                      </Box>
-                    </Fade>
-                  ) : (
-                    <Fade in timeout={800}>
-                      <Paper
-                        elevation={24}
-                        sx={{
-                          borderRadius: 4,
-                          background: "rgba(255,255,255,0.95)",
-                          backdropFilter: "blur(20px)",
-                          border: "1px solid rgba(255,255,255,0.2)",
-                          overflow: "hidden",
-                        }}
-                      >
-                        {/* Table Header */}
-                        <Box
-                          sx={{
-                            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                            p: 4,
-                            position: "relative",
-                            textAlign: "center",
-                          }}
-                        >
-                          <Box className="flex items-center justify-center space-x-4">
-                            <Box className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                              <Assignment className="text-white" />
-                            </Box>
-                            <Box>
-                              <Typography variant="h5" className="font-bold text-white mb-1">
-                                Pending Candidate Requests
-                              </Typography>
-                              <Typography variant="body2" className="text-blue-100">
-                                {requests.length} request{requests.length !== 1 ? "s" : ""} awaiting review
-                              </Typography>
-                            </Box>
-                          </Box>
-
-                          {/* Decorative elements */}
-                          <Box className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></Box>
-                          <Box className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></Box>
-                        </Box>
-
-                        {/* Centered Table */}
-                        <Box sx={{ p: 4 }}>
-                          <TableContainer>
-                            <Table
-                              sx={{
-                                "& .MuiTableHead-root": {
-                                  "& .MuiTableCell-root": {
-                                    background: "linear-gradient(135deg, #f8fafc, #e2e8f0)",
-                                    fontWeight: 700,
-                                    fontSize: "1rem",
-                                    color: "#374151",
-                                    borderBottom: "2px solid #e5e7eb",
-                                    textAlign: "center",
-                                  },
-                                },
-                                "& .MuiTableBody-root": {
-                                  "& .MuiTableRow-root": {
-                                    transition: "all 0.3s ease",
-                                    "&:hover": {
-                                      backgroundColor: "rgba(59, 130, 246, 0.05)",
-                                      transform: "scale(1.01)",
-                                    },
-                                  },
-                                  "& .MuiTableCell-root": {
-                                    borderBottom: "1px solid #f3f4f6",
-                                    py: 3,
-                                    textAlign: "center",
-                                    fontSize: "0.95rem",
-                                  },
-                                },
-                              }}
-                            >
-                              <TableHead>
-                                <TableRow>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <Person className="text-blue-600" />
-                                      <span>Candidate Name</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <Group className="text-purple-600" />
-                                      <span>Party</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <Event className="text-green-600" />
-                                      <span>Election</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <AccountBalanceWallet className="text-orange-600" />
-                                      <span>Wallet Address</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <Assessment className="text-indigo-600" />
-                                      <span>Status</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>Actions</TableCell>
-                                </TableRow>
-                              </TableHead>
-                              <TableBody>
-                                {requests.map((request, index) => (
-                                  <Grow in timeout={600 + index * 200} key={request._id}>
-                                    <TableRow>
-                                      <TableCell>
-                                        <Box className="flex items-center justify-center space-x-3">
-                                          <Avatar
-                                            sx={{
-                                              width: 40,
-                                              height: 40,
-                                              background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                                            }}
-                                          >
-                                            <Person />
-                                          </Avatar>
-                                          <Typography variant="body1" className="font-semibold text-gray-800">
-                                            {request.userId?.name || "Unknown"}
-                                          </Typography>
-                                        </Box>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Typography variant="body1" className="font-medium text-gray-700">
-                                          {request.party || "N/A"}
-                                        </Typography>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Typography variant="body1" className="font-medium text-gray-700">
-                                          {request.electionId?.title || "N/A"}
-                                        </Typography>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Typography
-                                          variant="body2"
-                                          className="font-mono text-gray-600"
-                                          sx={{ fontSize: "0.8rem" }}
-                                        >
-                                          {request.walletAddress || request.userId?.walletAddress || "N/A"}
-                                        </Typography>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Chip
-                                          icon={getStatusIcon(request.status)}
-                                          label={request.status.charAt(0).toUpperCase() + request.status.slice(1)}
-                                          color={getStatusColor(request.status)}
-                                          sx={{
-                                            fontWeight: 600,
-                                            borderRadius: 2,
-                                          }}
-                                        />
-                                      </TableCell>
-                                      <TableCell>
-                                        <Box className="flex items-center justify-center space-x-2">
-                                          <Button
-                                            variant="contained"
-                                            size="small"
-                                            startIcon={
-                                              processingId === request._id ? (
-                                                <CircularProgress size={16} color="inherit" />
-                                              ) : (
-                                                <CheckCircle />
-                                              )
-                                            }
-                                            onClick={() => handleApprove(request._id)}
-                                            disabled={request.status !== "pending" || processingId === request._id}
-                                            sx={{
-                                              px: 2,
-                                              py: 1,
-                                              borderRadius: 2,
-                                              mr:1,
-                                              background: "linear-gradient(135deg, #10b981, #059669)",
-                                              fontWeight: 600,
-                                              textTransform: "none",
-                                              fontSize: "0.875rem",
-                                              "&:hover": {
-                                                background: "linear-gradient(135deg, #059669, #047857)",
-                                                transform: "translateY(-2px)",
-                                                boxShadow: "0 4px 15px rgba(16, 185, 129, 0.3)",
-                                              },
-                                              "&:disabled": {
-                                                background: "linear-gradient(135deg, #9ca3af, #6b7280)",
-                                              },
-                                            }}
-                                          >
-                                            Approve
-                                          </Button>
-
-                                          <Button
-                                            variant="contained"
-                                            size="small"
-                                            startIcon={
-                                              processingId === request._id ? (
-                                                <CircularProgress size={16} color="inherit" />
-                                              ) : (
-                                                <Cancel />
-                                              )
-                                            }
-                                            onClick={() => handleReject(request._id)}
-                                            disabled={request.status !== "pending" || processingId === request._id}
-                                            sx={{
-                                              px: 2,
-                                              py: 1,
-                                              borderRadius: 2,
-                                              background: "linear-gradient(135deg, #ef4444, #dc2626)",
-                                              fontWeight: 600,
-                                              textTransform: "none",
-                                              fontSize: "0.875rem",
-                                              "&:hover": {
-                                                background: "linear-gradient(135deg, #dc2626, #b91c1c)",
-                                                transform: "translateY(-2px)",
-                                                boxShadow: "0 4px 15px rgba(239, 68, 68, 0.3)",
-                                              },
-                                              "&:disabled": {
-                                                background: "linear-gradient(135deg, #9ca3af, #6b7280)",
-                                              },
-                                            }}
-                                          >
-                                            Reject
-                                          </Button>
-                                        </Box>
-                                      </TableCell>
-                                    </TableRow>
-                                  </Grow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </TableContainer>
-                        </Box>
-                      </Paper>
-                    </Fade>
-                  )}
-                </Box>
-              </Box>
-            </Box>
-          </Fade>
-        </Container>
-      </Box>
-
-      {/* Snackbar for notifications */}
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={4000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbarSeverity}
-          variant="filled"
-          sx={{
-            borderRadius: 3,
-            fontWeight: 500,
-          }}
-        >
-          {snackbarMessage}
-        </Alert>
-      </Snackbar>
-    </Box>
-  )
-}
-
-export default RequestApproval
+export default RequestApproval;

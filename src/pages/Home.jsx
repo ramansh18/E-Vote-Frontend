@@ -1,700 +1,165 @@
 import { useState, useEffect } from "react";
-import {
-  Button,
-  Container,
-  Typography,
-  Box,
-  Grid,
-  Paper,
-  Card,
-  CardContent,
-  Avatar,
-  Fade,
-  Slide,
-  Zoom,
-} from "@mui/material";
-import {
-  HowToVote,
-  Security,
-  Speed,
-  Verified,
-  TrendingUp,
-  People,
-  Public,
-  Star,
-  ArrowForward,
-  PlayArrow,
-  Shield,
-  Timeline,
-  Groups,
-  AccountBalance,
-  Smartphone,
-} from "@mui/icons-material";
 import { Link } from "react-router-dom";
 import TestimonialsCarousel from "../components/TestimonialCaraousel";
 
 const Home = () => {
   const [visible, setVisible] = useState(false);
-  const [statsVisible, setStatsVisible] = useState(false);
 
   useEffect(() => {
     setVisible(true);
-    const timer = setTimeout(() => setStatsVisible(true), 1000);
-    return () => clearTimeout(timer);
   }, []);
 
-  const features = [
-    {
-      icon: <HowToVote sx={{ fontSize: 40, color: "#3b82f6" }} />,
-      title: "Easy Voting",
-      description:
-        "Vote easily from anywhere, anytime with our secure digital platform. Simple, intuitive interface designed for everyone.",
-      color: "from-blue-500 to-cyan-500",
-    },
-    {
-      icon: <Security sx={{ fontSize: 40, color: "#10b981" }} />,
-      title: "Blockchain Security",
-      description:
-        "Every vote is secured with advanced blockchain technology, ensuring complete transparency and tamper-proof results.",
-      color: "from-green-500 to-emerald-500",
-    },
-    {
-      icon: <Speed sx={{ fontSize: 40, color: "#8b5cf6" }} />,
-      title: "Instant Results",
-      description:
-        "Get election results as votes are cast. No more waiting days for outcomes with our instant counting system.",
-      color: "from-purple-500 to-violet-500",
-    },
-    {
-      icon: <Verified sx={{ fontSize: 40, color: "#f59e0b" }} />,
-      title: "Verified Identity",
-      description:
-        "Advanced identity verification ensures only eligible voters can participate, maintaining election integrity.",
-      color: "from-amber-500 to-orange-500",
-    },
-  ];
-
-  const stats = [
-    { number: "1M+", label: "Votes Cast", icon: <HowToVote /> },
-    { number: "50K+", label: "Active Users", icon: <People /> },
-    { number: "200+", label: "Elections Held", icon: <Public /> },
-    { number: "99.9%", label: "Uptime", icon: <TrendingUp /> },
-  ];
-
-  const testimonials = [
-    {
-      name: "Sarah Johnson",
-      role: "Election Commissioner",
-      avatar: "SJ",
-      rating: 5,
-      comment:
-        "E-Vote has revolutionized how we conduct elections. The transparency and security are unmatched.",
-    },
-    {
-      name: "Michael Chen",
-      role: "University Student",
-      avatar: "MC",
-      rating: 5,
-      comment:
-        "Finally, a voting system that's accessible and easy to use. Voted from my dorm room!",
-    },
-    {
-      name: "Dr. Emily Rodriguez",
-      role: "Political Scientist",
-      avatar: "ER",
-      rating: 5,
-      comment:
-        "The blockchain technology ensures complete transparency. This is the future of democratic participation.",
-    },
-  ];
-
-  const steps = [
-    {
-      step: "01",
-      title: "Register",
-      description: "Create your secure account with identity verification",
-      icon: <Groups />,
-    },
-    {
-      step: "02",
-      title: "Verify",
-      description:
-        "Complete the verification process to ensure election integrity",
-      icon: <Shield />,
-    },
-    {
-      step: "03",
-      title: "Vote",
-      description: "Cast your vote securely from anywhere, anytime",
-      icon: <HowToVote />,
-    },
-    {
-      step: "04",
-      title: "Track",
-      description: "Monitor results with complete transparency",
-      icon: <Timeline />,
-    },
-  ];
-
   return (
-    <Box sx={{ overflow: "hidden" }}>
-      {/* Hero Section */}
-      <Box
-        sx={{
-          minHeight: "85vh",
-          background:
-            "linear-gradient(135deg, #1a202c 0%, #1e3a8a 50%, #312e81 100%)",
-          position: "relative",
-          display: "flex",
-          alignItems: "center",
-          overflow: "hidden",
-          pt: { xs: 12, md: 16 }, // Add this line for top padding
-        }}
-      >
-        {/* Animated Background Pattern */}
-        <Box
-          sx={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage: `
-              radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
-              radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 0%, transparent 50%)
-            `,
-            animation: "pulse 4s ease-in-out infinite",
-            "@keyframes pulse": {
-              "0%, 100%": { opacity: 0.5 },
-              "50%": { opacity: 0.8 },
-            },
-          }}
-        />
-
-        {/* Floating Particles */}
-        {[...Array(20)].map((_, i) => (
-          <Box
+    <div className="font-body text-on-background min-h-screen flex flex-col selection:bg-primary selection:text-on-primary relative overflow-hidden">
+      {/* Background Elements */}
+      <div className="noise-overlay"></div>
+      <div className="radial-orb-tl"></div>
+      <div className="radial-orb-br"></div>
+      
+      {/* Particle Field */}
+      <div className="particle-field">
+        {[...Array(15)].map((_, i) => (
+          <div 
             key={i}
-            sx={{
-              position: "absolute",
-              width: { xs: 3, md: 4 },
-              height: { xs: 3, md: 4 },
-              backgroundColor: "rgba(255,255,255,0.3)",
-              borderRadius: "50%",
-              animation: `float ${3 + Math.random() * 4}s ease-in-out infinite`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-              "@keyframes float": {
-                "0%, 100%": { transform: "translateY(0px)" },
-                "50%": { transform: "translateY(-15px)" },
-              },
+            className="particle" 
+            style={{ 
+              width: `${Math.random() * 3 + 1}px`, 
+              height: `${Math.random() * 3 + 1}px`, 
+              left: `${Math.random() * 100}%`, 
+              top: `${Math.random() * 100}%`, 
+              animationDuration: `${10 + Math.random() * 15}s`, 
+              animationDelay: `${Math.random() * 5}s` 
             }}
-          />
+          ></div>
         ))}
+      </div>
 
-        <Container maxWidth="lg" sx={{ position: "relative", zIndex: 2 }}>
-          <Grid container spacing={4} alignItems="center">
-            <Grid item xs={12} md={6}>
-              <Fade in={visible} timeout={1000}>
-                <Box>
-                  <Typography
-                    variant="h3"
-                    sx={{
-                      fontWeight: 900,
-                      mb: 2,
-                      color: "white",
-                      textShadow: "2px 2px 20px rgba(0,0,0,0.3)",
-                      lineHeight: 1.1,
-                      fontSize: { xs: "2rem", md: "2.5rem" },
-                    }}
-                  >
-                    The Future of
-                    <Box
-                      component="span"
-                      sx={{
-                        background: "linear-gradient(45deg, #ffd700, #ffed4e)",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                        display: "block",
-                      }}
-                    >
-                      Democratic Voting
-                    </Box>
-                  </Typography>
-                  <Typography
-                    variant="body1"
-                    sx={{
-                      mb: 3,
-                      color: "rgba(255,255,255,0.9)",
-                      fontWeight: 400,
-                      lineHeight: 1.6,
-                      fontSize: "1.1rem",
-                    }}
-                  >
-                    Experience secure, transparent, and accessible digital
-                    voting powered by blockchain technology. Your voice matters,
-                    and we ensure it's heard.
-                  </Typography>
-                  <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-                    <Button
-                      component={Link}
-                      to="/register"
-                      variant="contained"
-                      size="medium"
-                      endIcon={<ArrowForward />}
-                      sx={{
-                        px: 3,
-                        py: 1.5,
-                        fontSize: 16,
-                        fontWeight: 700,
-                        borderRadius: 3,
-                        background: "linear-gradient(45deg, #ff6b6b, #ee5a24)",
-                        boxShadow: "0 6px 24px rgba(255, 107, 107, 0.4)",
-                        transition: "all 0.3s ease",
-                        "&:hover": {
-                          transform: "translateY(-2px) scale(1.03)",
-                          boxShadow: "0 8px 32px rgba(255, 107, 107, 0.6)",
-                        },
-                      }}
-                    >
-                      Start Voting Now
-                    </Button>
-                    {/* <Button
-                      variant="outlined"
-                      size="medium"
-                      startIcon={<PlayArrow />}
-                      sx={{
-                        px: 3,
-                        py: 1.5,
-                        fontSize: 14,
-                        fontWeight: 600,
-                        borderRadius: 3,
-                        color: "white",
-                        borderColor: "rgba(255,255,255,0.5)",
-                        backdropFilter: "blur(10px)",
-                        "&:hover": {
-                          backgroundColor: "rgba(255,255,255,0.1)",
-                          borderColor: "white",
-                          transform: "translateY(-1px)",
-                        },
-                      }}
-                    >
-                      Watch Demo
-                    </Button> */}
-                  </Box>
-                </Box>
-              </Fade>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Slide direction="left" in={visible} timeout={1200}>
-                <Box
-                  sx={{
-                    position: "relative",
-                    textAlign: "center",
-                  }}
-                >
-                  {/* Hero Illustration using Icons */}
-                  <Box
-                    sx={{
-                      position: "relative",
-                      width: "100%",
-                      maxWidth: 350,
-                      height: 280,
-                      mx: "auto",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {/* Central Voting Box */}
-                    <Paper
-                      elevation={20}
-                      sx={{
-                        width: 140,
-                        height: 140,
-                        borderRadius: 3,
-                        background:
-                          "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        position: "relative",
-                        animation: "glow 2s ease-in-out infinite alternate",
-                        "@keyframes glow": {
-                          from: {
-                            boxShadow: "0 0 15px rgba(102, 126, 234, 0.5)",
-                          },
-                          to: {
-                            boxShadow: "0 0 30px rgba(102, 126, 234, 0.8)",
-                          },
-                        },
-                      }}
-                    >
-                      <AccountBalance sx={{ fontSize: 60, color: "white" }} />
-                    </Paper>
+      <main className="relative z-10 pt-12 px-8 max-w-[1440px] mx-auto w-full">
+        {/* Hero Section */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center min-h-[716px]">
+          <div className={`space-y-8 transition-all duration-1000 ${visible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'}`}>
+            <div className="inline-block px-4 py-1 rounded-full glass-pill text-[10px] font-label font-bold tracking-[0.2em] text-primary uppercase">
+              v2.0 spatial protocol live
+            </div>
+            <h1 className="font-headline font-extrabold text-6xl md:text-8xl leading-[1.05] tracking-[-0.04em] text-white">
+              Decentralized <br/>
+              <span className="text-gradient">Future-Proof</span> <br/>
+              Democracy.
+            </h1>
+            <p className="text-on-surface-variant text-lg md:text-xl max-w-lg font-light leading-relaxed">
+              A multi-dimensional governance layer built with spatial materiality. Secure, immutable, and tactile voting for the digital frontier.
+            </p>
+            <div className="flex flex-wrap gap-4 pt-4">
+              <Link to="/register" className="polished-resin px-10 py-5 rounded-[14px] text-on-primary-fixed font-headline font-bold text-lg hover:shadow-[0_0_30px_rgba(127,241,222,0.3)] transition-all duration-300 active:scale-95 text-center">
+                Start Voting
+              </Link>
+              <Link to="/about" className="bg-surface-container-highest px-10 py-5 rounded-[14px] text-on-surface font-headline font-bold text-lg hover:bg-surface-variant transition-all duration-300 active:scale-95 text-center">
+                Learn More
+              </Link>
+            </div>
+          </div>
+          <div className={`relative flex justify-center items-center h-[500px] transition-all duration-1000 delay-300 ${visible ? 'opacity-100 scale-100' : 'opacity-0 scale-90'}`}>
+            {/* Main Iridescent Hex Block */}
+            <div className="relative z-10 w-72 h-80 bg-gradient-to-br from-primary via-primary-container to-inverse-primary rounded-[40px] shadow-[0_50px_100px_rgba(0,0,0,0.5)] animate-pulse" style={{ clipPath: "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)" }}>
+              <div className="absolute inset-0 bg-white/20 blur-sm mix-blend-overlay"></div>
+              <img 
+                alt="Abstract 3D hexagonal mesh" 
+                className="w-full h-full object-cover opacity-60 mix-blend-luminosity" 
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXb1oVUMEenw6_kNe6NMDqi4seytPFscQjuO-JUNoRUFXcVwSeVvQuQlb2axAI3YM3rNaTS1MhRszooB_5vrVblmW_P_9qFTar6Qm1Vk4YOoFXhEOkaWGddchgRK4qAK4bXDJvgoE2KB6IGZ_xiOt8eIQi8l_dh-zhL36mJhFiabjZvhQbIfTGzuv50hUrl5HaZRciWJ23mOE1dCzEzwF1tikS8mgpVPOped8jnMUrjDA5qzztXv5KzCkcL1rGKg5QG0oSOUr3PlE"
+              />
+            </div>
+            {/* Ground Shadow */}
+            <div className="absolute bottom-4 w-64 h-8 ground-shadow"></div>
+            {/* Drifting Elements */}
+            <div className="absolute top-10 right-0 w-16 h-16 bg-surface-variant/40 rounded-xl rotate-12 opacity-80 backdrop-blur-md border border-white/10 flex items-center justify-center">
+              <span className="material-symbols-outlined text-primary">link</span>
+            </div>
+            <div className="absolute bottom-20 left-0 w-20 h-20 bg-surface-container-high/60 rounded-2xl -rotate-12 opacity-90 backdrop-blur-md border border-white/10 flex items-center justify-center">
+              <span className="material-symbols-outlined text-secondary" style={{ fontVariationSettings: "'FILL' 1" }}>token</span>
+            </div>
+          </div>
+        </section>
 
-                    {/* Floating Security Icons */}
-                    <Box
-                      sx={{
-                        position: "absolute",
-                        top: "10%",
-                        right: "10%",
-                        animation: "bounce 2s infinite",
-                        "@keyframes bounce": {
-                          "0%, 20%, 50%, 80%, 100%": {
-                            transform: "translateY(0)",
-                          },
-                          "40%": { transform: "translateY(-8px)" },
-                          "60%": { transform: "translateY(-4px)" },
-                        },
-                      }}
-                    >
-                      <Paper
-                        elevation={6}
-                        sx={{
-                          p: 1.5,
-                          borderRadius: 2,
-                          backgroundColor: "rgba(255,255,255,0.9)",
-                          backdropFilter: "blur(10px)",
-                        }}
-                      >
-                        <Security sx={{ color: "#10b981", fontSize: 24 }} />
-                      </Paper>
-                    </Box>
+        {/* Stats Bar */}
+        <section className="mt-24 mb-32 flex justify-center">
+          <div className="glass-pill rounded-full px-12 py-8 flex flex-col md:flex-row items-center gap-12 md:gap-24 w-full max-w-5xl justify-around shadow-2xl">
+            <div className="text-center md:text-left">
+              <div className="font-headline font-bold text-3xl text-white">4.2M+</div>
+              <div className="font-label text-[10px] tracking-[0.2em] uppercase text-on-surface-variant mt-1">Total Votes</div>
+            </div>
+            <div className="hidden md:block w-px h-12 bg-outline-variant/30"></div>
+            <div className="text-center md:text-left">
+              <div className="font-headline font-bold text-3xl text-white">$1.8B</div>
+              <div className="font-label text-[10px] tracking-[0.2em] uppercase text-on-surface-variant mt-1">Trust Secured</div>
+            </div>
+            <div className="hidden md:block w-px h-12 bg-outline-variant/30"></div>
+            <div className="text-center md:text-left">
+              <div className="font-headline font-bold text-3xl text-white">128</div>
+              <div className="font-label text-[10px] tracking-[0.2em] uppercase text-on-surface-variant mt-1">Active Elections</div>
+            </div>
+          </div>
+        </section>
 
-                    {/* Floating Speed Icon */}
-                    <Box
-                      sx={{
-                        position: "absolute",
-                        bottom: "15%",
-                        left: "5%",
-                        animation: "float 3s ease-in-out infinite",
-                      }}
-                    >
-                      <Paper
-                        elevation={6}
-                        sx={{
-                          p: 1.5,
-                          borderRadius: 2,
-                          backgroundColor: "rgba(255,255,255,0.9)",
-                          backdropFilter: "blur(10px)",
-                        }}
-                      >
-                        <Speed sx={{ color: "#8b5cf6", fontSize: 24 }} />
-                      </Paper>
-                    </Box>
-                  </Box>
-                </Box>
-              </Slide>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box>
+        {/* Feature Cards */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-40">
+          <div className="ceramic-card p-10 rounded-[24px] hover:bg-surface-container/60 transition-all duration-500 group">
+            <div className="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center mb-8 shadow-lg group-hover:scale-110 transition-transform duration-500">
+              <span className="material-symbols-outlined text-primary text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>lock</span>
+            </div>
+            <h3 className="font-headline font-bold text-2xl text-white mb-4">Secure Governance</h3>
+            <p className="text-on-surface-variant font-light leading-relaxed">
+              Soft-matte Clay security modules ensure your identity and vote remain encrypted and unforgeable across the protocol.
+            </p>
+          </div>
+          <div className="ceramic-card p-10 rounded-[24px] hover:bg-surface-container/60 transition-all duration-500 group border-t border-white/5">
+            <div className="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center mb-8 shadow-lg group-hover:scale-110 transition-transform duration-500">
+              <span className="material-symbols-outlined text-secondary text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>grid_view</span>
+            </div>
+            <h3 className="font-headline font-bold text-2xl text-white mb-4">Transparent Proof</h3>
+            <p className="text-on-surface-variant font-light leading-relaxed">
+              Real-time mesh verification allows any participant to audit results without compromising the spatial privacy of voters.
+            </p>
+          </div>
+          <div className="ceramic-card p-10 rounded-[24px] hover:bg-surface-container/60 transition-all duration-500 group">
+            <div className="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center mb-8 shadow-lg group-hover:scale-110 transition-transform duration-500">
+              <span className="material-symbols-outlined text-tertiary text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>public</span>
+            </div>
+            <h3 className="font-headline font-bold text-2xl text-white mb-4">Global Resilience</h3>
+            <p className="text-on-surface-variant font-light leading-relaxed">
+              Decentralized node clusters floating across the global protocol ensure 99.9% uptime for critical community decisions.
+            </p>
+          </div>
+        </section>
 
-      {/* Stats Section - Centered */}
-      <Box sx={{ py: 6, backgroundColor: "#f8fafc" }}>
-        <Container maxWidth="md">
-          <Box sx={{ textAlign: "center", mb: 4 }}>
-            <Typography variant="h4" fontWeight="bold" sx={{ mb: 2 }}>
-              Trusted Worldwide
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              Join millions who trust E-Vote for secure democratic participation
-            </Typography>
-          </Box>
-          <Grid container spacing={3} justifyContent="center">
-            {stats.map((stat, index) => (
-              <Grid item xs={6} sm={3} key={index}>
-                <Zoom in={statsVisible} timeout={500 + index * 200}>
-                  <Paper
-                    elevation={6}
-                    sx={{
-                      p: 3,
-                      textAlign: "center",
-                      borderRadius: 3,
-                      background:
-                        "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                      color: "white",
-                      transition: "transform 0.3s ease",
-                      "&:hover": {
-                        transform: "translateY(-5px) scale(1.03)",
-                      },
-                    }}
-                  >
-                    <Box sx={{ mb: 1.5, color: "rgba(255,255,255,0.8)" }}>
-                      {stat.icon}
-                    </Box>
-                    <Typography variant="h4" fontWeight="bold" sx={{ mb: 0.5 }}>
-                      {stat.number}
-                    </Typography>
-                    <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                      {stat.label}
-                    </Typography>
-                  </Paper>
-                </Zoom>
-              </Grid>
-            ))}
-          </Grid>
-        </Container>
-      </Box>
+        {/* About / Secondary Section */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center mb-40">
+          <div className="relative order-2 lg:order-1 h-[400px] flex items-center justify-center">
+            <div className="w-72 h-72 rounded-full bg-surface-container-highest/20 backdrop-blur-xl border border-white/5 relative flex items-center justify-center shadow-[0_0_80px_rgba(127,241,222,0.15)]">
+              <div className="absolute w-full h-full border border-primary/20 rounded-full animate-spin-slow"></div>
+              {/* Globe Focal Point */}
+              <img 
+                alt="Digital globe" 
+                className="w-56 h-56 object-cover rounded-full mix-blend-screen opacity-80" 
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaXdjB5NJqXWhN-73Y-m9C8ap3qeUNwiabwDsW58dQYWHnAurDlgrp53xLz0on5hwih0dWGW7od2arQa4leDOIbzozCIs6Xz9N7GjWbOqUnZTMe8mqsQ2g1g43SvdXMrvZKBTADKOAtJ1F3bxurVGkZ2gJmar4YxU0cmuRZn2gd-1V5olvFZ_YApKxr2U864ftaKmYIQyC2N9ZhF8RRY22VtK_s0p0DxzHnjl4iZfqG9T5_b3gwYdwG3Rjh29l3WIdpwXGbu8oQVE"
+              />
+            </div>
+            <div className="absolute bottom-4 w-48 h-4 ground-shadow"></div>
+          </div>
+          <div className="space-y-6 order-1 lg:order-2">
+            <h2 className="font-headline font-extrabold text-5xl text-white leading-tight">Built for the <br/> <span className="text-primary">Ecosystem</span></h2>
+            <p className="text-on-surface-variant text-lg font-light leading-relaxed">
+              The E-VOTE Spatial Protocol integrates with any digital infrastructure, providing a tactile UI layer for complex governance. We bridge the gap between human intuition and cryptographic precision.
+            </p>
+            <div className="pt-4">
+              <Link to="/about" className="font-label text-xs font-bold tracking-[0.2em] text-primary uppercase border-b border-primary pb-1 hover:text-white hover:border-white transition-all">Explore Integrations</Link>
+            </div>
+          </div>
+        </section>
 
-      {/* Features Section - Back to 2x2 Grid */}
-      <Box sx={{ py: 8, backgroundColor: "white" }}>
-        <Container maxWidth="lg">
-          <Box sx={{ textAlign: "center", mb: 6 }}>
-            <Typography
-              variant="h4"
-              fontWeight="bold"
-              sx={{
-                mb: 2,
-                background: "linear-gradient(45deg, #667eea, #764ba2)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              Why Choose E-Vote?
-            </Typography>
-            <Typography
-              variant="body1"
-              color="text.secondary"
-              sx={{ maxWidth: 600, mx: "auto" }}
-            >
-              Experience the next generation of democratic participation with
-              our cutting-edge features
-            </Typography>
-          </Box>
-
-          <Box
-  sx={{
-    width: '100%',
-    display: 'flex',
-    justifyContent: 'center',
-  }}
->
-  <Grid
-    container
-    spacing={3}
-    sx={{
-      width: 770,
-      maxWidth: 900, 
-      // max width for all cards combined
-      margin: '0 auto', // center horizontally
-    }}
-  >
-    {features.map((feature, index) => (
-      <Grid item xs={12} md={6} key={index}>
-        <Fade in={visible} timeout={1000 + index * 200}>
-          <Card
-            elevation={8}
-            sx={{
-              height: 200,
-              borderRadius: 3,
-              overflow: 'hidden',
-              transition: 'all 0.3s ease',
-              display: 'flex',
-              flexDirection: 'column',
-              "&:hover": {
-                transform: "translateY(-5px)",
-                boxShadow: "0 15px 40px rgba(0,0,0,0.15)",
-              },
-            }}
-          >
-            <Box
-              sx={{
-                height: 4,
-                background: `linear-gradient(90deg, ${feature.color})`,
-              }}
-            />
-            <CardContent
-              sx={{
-                p: 3,
-                flex: 1,
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: 2.5,
-              }}
-            >
-              <Box
-                sx={{
-                  p: 1.5,
-                  borderRadius: 2,
-                  background: `linear-gradient(135deg, ${feature.color})`,
-                  color: 'white',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  minWidth: 60,
-                  height: 60,
-                }}
-              >
-                {feature.icon}
-              </Box>
-              <Box sx={{ flex: 1 }}>
-                <Typography variant="h6" fontWeight="bold" sx={{ mb: 1.5 }}>
-                  {feature.title}
-                </Typography>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ lineHeight: 1.6 }}
-                >
-                  {feature.description}
-                </Typography>
-              </Box>
-            </CardContent>
-          </Card>
-        </Fade>
-      </Grid>
-    ))}
-  </Grid>
-</Box>
-
-        </Container>
-      </Box>
-
-      {/* How It Works Section */}
-      <Box sx={{ py: 8, backgroundColor: "#f8fafc" }}>
-        <Container maxWidth="lg">
-          <Box sx={{ textAlign: "center", mb: 6 }}>
-            <Typography variant="h4" fontWeight="bold" sx={{ mb: 2 }}>
-              How It Works
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              Get started with secure voting in just four simple steps
-            </Typography>
-          </Box>
-
-          <Grid container spacing={3}>
-            {steps.map((step, index) => (
-              <Grid item xs={12}md={6} key={index}>
-                <Fade in={visible} timeout={1200 + index * 200}>
-                  <Box sx={{ textAlign: "center", position: "relative" }}>
-                    <Box
-                      sx={{
-                        width: 60,
-                        height: 60,
-                        borderRadius: "50%",
-                        background:
-                          "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        mx: "auto",
-                        mb: 2,
-                        color: "white",
-                        fontSize: 24,
-                        position: "relative",
-                        "&::before": {
-                          content: `"${step.step}"`,
-                          position: "absolute",
-                          top: -8,
-                          right: -8,
-                          width: 24,
-                          height: 24,
-                          borderRadius: "50%",
-                          backgroundColor: "#ff6b6b",
-                          color: "white",
-                          fontSize: 12,
-                          fontWeight: "bold",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        },
-                      }}
-                    >
-                      {step.icon}
-                    </Box>
-                    <Typography variant="h6" fontWeight="bold" sx={{ mb: 1 }}>
-                      {step.title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {step.description}
-                    </Typography>
-                  </Box>
-                </Fade>
-              </Grid>
-            ))}
-          </Grid>
-        </Container>
-      </Box>
-
-      {/* Testimonials Section */}
-      <TestimonialsCarousel />
-
-      {/* CTA Section */}
-      <Box
-        sx={{
-          py: 8,
-          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-          color: "white",
-          textAlign: "center",
-        }}
-      >
-        <Container maxWidth="md">
-          <Fade in={visible} timeout={1600}>
-            <Box>
-              <Typography variant="h4" fontWeight="bold" sx={{ mb: 2 }}>
-                Ready to Make Your Voice Heard?
-              </Typography>
-              <Typography variant="body1" sx={{ mb: 3, opacity: 0.9 }}>
-                Join millions of users who trust E-Vote for secure, transparent
-                democratic participation
-              </Typography>
-              <Box
-                sx={{
-                  display: "flex",
-                  gap: 2,
-                  justifyContent: "center",
-                  flexWrap: "wrap",
-                }}
-              >
-                <Button
-                  component={Link}
-                  to="/register"
-                  variant="contained"
-                  size="medium"
-                  endIcon={<ArrowForward />}
-                  sx={{
-                    px: 3,
-                    py: 1.5,
-                    fontSize: 16,
-                    fontWeight: 700,
-                    borderRadius: 3,
-                    backgroundColor: "white",
-                    color: "#667eea",
-                    "&:hover": {
-                      backgroundColor: "#f8fafc",
-                      transform: "translateY(-1px)",
-                    },
-                  }}
-                >
-                  Get Started Free
-                </Button>
-                <Button
-                  component={Link}
-                  to="/login"
-                  variant="outlined"
-                  size="medium"
-                  sx={{
-                    px: 3,
-                    py: 1.5,
-                    fontSize: 14,
-                    fontWeight: 600,
-                    borderRadius: 3,
-                    color: "white",
-                    borderColor: "rgba(255,255,255,0.5)",
-                    "&:hover": {
-                      backgroundColor: "rgba(255,255,255,0.1)",
-                      borderColor: "white",
-                    },
-                  }}
-                >
-                  Sign In
-                </Button>
-              </Box>
-            </Box>
-          </Fade>
-        </Container>
-      </Box>
-    </Box>
+        {/* Testimonials */}
+        <TestimonialsCarousel />
+      </main>
+    </div>
   );
 };
 

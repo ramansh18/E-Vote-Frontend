@@ -1,664 +1,341 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import axios from "axios";
+import { motion, AnimatePresence } from "framer-motion";
 
-import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
-import {
-  Container,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  CircularProgress,
-  Alert,
-  Box,
-  Paper,
-  Avatar,
-  Chip,
-  IconButton,
-  Tooltip,
-  Fade,
-  Grow,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Snackbar,
-} from "@mui/material"
-import {
-  Person,
-  Email,
-  AccountBalanceWallet,
-  ArrowBack,
-  FilterList,
-  Search,
-  Refresh,
-  MoreVert,
-  People,
-  Verified,
-  HowToVote,
-  ViewList,
-  GridView,
-  TrendingUp,
-  Security,
-  CheckCircle,
-  Error as ErrorIcon,
-  Group,
-  Star,
-} from "@mui/icons-material"
-import axios from "axios"
-import { useSelector } from "react-redux"
+// UI Components
+const Icon = ({ name, className = "" }) => <span className={`material-symbols-outlined ${className}`}>{name}</span>;
 
-const VoterListPage = () => {
-  const [votersData, setVotersData] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-  const [viewMode, setViewMode] = useState("table") // 'table' or 'cards'
-  const [snackbarOpen, setSnackbarOpen] = useState(false)
-  const [snackbarMessage, setSnackbarMessage] = useState("")
-  const [snackbarSeverity, setSnackbarSeverity] = useState("success")
-  const [stats, setStats] = useState({
-    total: 0,
-    verified: 0,
-    recent: 0,
-    active: 0,
-  })
-
-  const token = useSelector((state) => state.auth.token)
-  const navigate = useNavigate()
-
-  useEffect(() => {
-    const fetchVotersData = async () => {
-      try {
-        setLoading(true)
-        const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/voter/all`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
-
-        setVotersData(response.data.votersData)
-
-        // Calculate statistics
-        const statsData = {
-          total: response.data.votersData.length,
-          verified: response.data.votersData.filter((voter) => voter.email).length,
-          recent: response.data.votersData.filter((voter) => {
-            const createdAt = new Date(voter.createdAt || Date.now())
-            const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
-            return createdAt > weekAgo
-          }).length,
-          active: response.data.votersData.filter((voter) => voter.walletAddress).length,
-        }
-        setStats(statsData)
-
-        setLoading(false)
-      } catch (err) {
-        setError("Failed to fetch voter data.")
-        console.log(err)
-        setLoading(false)
-        showSnackbar("Error loading voter data", "error")
-      }
-    }
-
-    if (token) {
-      fetchVotersData()
-    }
-  }, [token])
-
-  const showSnackbar = (message, severity) => {
-    setSnackbarMessage(message)
-    setSnackbarSeverity(severity)
-    setSnackbarOpen(true)
-  }
-
-  const handleCloseSnackbar = () => {
-    setSnackbarOpen(false)
-  }
-
-  const handleBackToDashboard = () => {
-    navigate("/admin/dashboard")
-  }
-
-  const handleRefresh = () => {
-    window.location.reload()
-  }
-
-  if (loading) {
-    return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        </div>
-
-        {/* Centered Loading Content */}
-        <Box className="relative z-10 min-h-screen flex items-center justify-center">
-          <Container maxWidth="sm">
-            <Box className="text-center">
-              <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center animate-pulse shadow-2xl">
-                <People className="text-white text-4xl" />
-              </Box>
-              <Typography variant="h5" className="text-gray-700 mb-2">
-                Loading Registered Voters...
-              </Typography>
-              <CircularProgress size={40} sx={{ color: "#3b82f6" }} />
-            </Box>
-          </Container>
-        </Box>
-      </Box>
-    )
-  }
-
-  if (error) {
-    return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        </div>
-
-        {/* Centered Error Content */}
-        <Box className="relative z-10 min-h-screen flex items-center justify-center">
-          <Container maxWidth="sm">
-            <Paper
-              elevation={24}
-              sx={{
-                p: 6,
-                borderRadius: 4,
-                background: "rgba(255,255,255,0.95)",
-                backdropFilter: "blur(20px)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                textAlign: "center",
-              }}
-            >
-              <ErrorIcon sx={{ fontSize: 64, color: "#ef4444", mb: 3 }} />
-              <Typography variant="h5" className="text-gray-800 mb-3">
-                Error Loading Voters
-              </Typography>
-              <Typography variant="body1" className="text-gray-600 mb-4">
-                {error}
-              </Typography>
-              <Box className="flex justify-center space-x-3">
-                <IconButton
-                  onClick={handleRefresh}
-                  sx={{
-                    background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                    color: "white",
-                    "&:hover": {
-                      background: "linear-gradient(135deg, #2563eb, #7c3aed)",
-                      transform: "scale(1.1)",
-                    },
-                  }}
-                >
-                  <Refresh />
-                </IconButton>
-                <IconButton
-                  onClick={handleBackToDashboard}
-                  sx={{
-                    background: "linear-gradient(135deg, #10b981, #059669)",
-                    color: "white",
-                    "&:hover": {
-                      background: "linear-gradient(135deg, #059669, #047857)",
-                      transform: "scale(1.1)",
-                    },
-                  }}
-                >
-                  <ArrowBack />
-                </IconButton>
-              </Box>
-            </Paper>
-          </Container>
-        </Box>
-      </Box>
-    )
-  }
+const Button = ({ children, onClick, variant = "primary", className = "", icon }) => {
+  const baseStyles = "relative flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium transition-all duration-300 overflow-hidden group active:scale-95";
+  const variants = {
+    primary: "polished-resin shadow-glow text-white hover:brightness-110",
+    secondary: "ceramic-card text-[var(--color-on-surface)] hover:bg-[var(--color-surface-container-high)]",
+    glass: "backdrop-blur-md bg-white/10 text-white hover:bg-white/20 border border-white/10",
+    ghost: "text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)]"
+  };
 
   return (
-    <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-400/10 to-pink-400/10 rounded-full blur-3xl animate-bounce"></div>
-      </div>
+    <button onClick={onClick} className={`${baseStyles} ${variants[variant]} ${className}`}>
+      {icon && <Icon name={icon} className="text-xl group-hover:rotate-12 transition-transform" />}
+      {children}
+    </button>
+  );
+};
 
-      {/* Floating particles */}
-      <div className="absolute inset-0">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-2 h-2 bg-blue-400/30 rounded-full animate-ping"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
-            }}
-          ></div>
-        ))}
-      </div>
+const StatCard = ({ label, value, icon, color, delay }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay }}
+    className="ceramic-card p-6 flex items-center gap-5 relative overflow-hidden group hover:scale-[1.02] transition-transform"
+  >
+    <div className={`p-4 rounded-2xl bg-gradient-to-br ${color} text-white shadow-glow group-hover:rotate-6 transition-transform`}>
+      <Icon name={icon} className="text-2xl" />
+    </div>
+    <div>
+      <span className="text-[var(--color-on-surface-variant)] text-xs font-label uppercase tracking-widest block opacity-70 mb-1">
+        {label}
+      </span>
+      <h3 className="text-3xl font-headline tracking-tight text-[var(--color-on-surface)]">
+        {value}
+      </h3>
+    </div>
+    <div className="absolute top-0 right-0 p-2 opacity-5 scale-150 rotate-12 -translate-y-4 translate-x-4">
+      <Icon name={icon} className="text-8xl" />
+    </div>
+  </motion.div>
+);
 
-      {/* Centered Main Content */}
-      <Box className="relative z-10 min-h-screen flex flex-col">
-        <Container maxWidth="xl" sx={{ flex: 1, display: "flex", flexDirection: "column", py: 4 }}>
-          <Fade in timeout={1000}>
-            <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
-              {/* Centered Header Section */}
-              <Box className="text-center mb-8">
-                <Box className="flex items-center justify-center mb-6">
-                  <IconButton
-                    onClick={handleBackToDashboard}
-                    sx={{
-                      mr: 3,
-                      background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                      color: "white",
-                      "&:hover": {
-                        background: "linear-gradient(135deg, #2563eb, #7c3aed)",
-                        transform: "scale(1.1)",
-                      },
-                      transition: "all 0.3s ease",
-                    }}
-                  >
-                    <ArrowBack />
-                  </IconButton>
-                  <Box>
-                    <Typography
-                      variant="h3"
-                      className="font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2"
-                    >
-                      Registered Voters
-                    </Typography>
-                    <Typography variant="h6" className="text-gray-600">
-                      View and manage all registered voters
-                    </Typography>
-                  </Box>
-                </Box>
+const VoterListPage = () => {
+  const [votersData, setVotersData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [viewMode, setViewMode] = useState("table");
+  const [stats, setStats] = useState({ total: 0, verified: 0, recent: 0, active: 0 });
+  const [notices, setNotices] = useState([]);
 
-                {/* Centered Action Buttons */}
-                <Box className="flex items-center justify-center space-x-3 mb-8">
-                  <Tooltip title="Refresh">
-                    <IconButton
-                      onClick={handleRefresh}
-                      sx={{
-                        backgroundColor: "rgba(59, 130, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(59, 130, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <Refresh className="text-blue-600" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Filter">
-                    <IconButton
-                      sx={{
-                        backgroundColor: "rgba(59, 130, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(59, 130, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <FilterList className="text-blue-600" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Search">
-                    <IconButton
-                      sx={{
-                        backgroundColor: "rgba(59, 130, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(59, 130, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <Search className="text-blue-600" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title={viewMode === "table" ? "Card View" : "Table View"}>
-                    <IconButton
-                      onClick={() => setViewMode(viewMode === "table" ? "cards" : "table")}
-                      sx={{
-                        backgroundColor: "rgba(59, 130, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(59, 130, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      {viewMode === "table" ? (
-                        <GridView className="text-blue-600" />
-                      ) : (
-                        <ViewList className="text-blue-600" />
-                      )}
-                    </IconButton>
-                  </Tooltip>
-                </Box>
-              </Box>
+  const token = useSelector((state) => state.auth.token);
+  const navigate = useNavigate();
 
-             
+  const addNotice = (message, type = "success") => {
+    const id = Date.now();
+    setNotices(prev => [...prev, { id, message, type }]);
+    setTimeout(() => setNotices(prev => prev.filter(n => n.id !== id)), 5000);
+  };
 
-              {/* Centered Content Area */}
-              <Box className="flex justify-center flex-1">
-  <Box sx={{ maxWidth: 1400, width: "100%" }}>
-    {votersData.length === 0 ? (
-      <Fade in timeout={800}>
-        <Box className="flex justify-center">
-          <Paper
-            elevation={24}
-            sx={{
-              borderRadius: 4,
-              background: "rgba(255,255,255,0.95)",
-              backdropFilter: "blur(20px)",
-              border: "1px solid rgba(255,255,255,0.2)",
-              p: 8,
-              textAlign: "center",
-              maxWidth: 600,
-              width: "100%",
-            }}
-          >
-            <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full flex items-center justify-center">
-              <People className="text-gray-400 text-4xl" />
-            </Box>
-            <Typography variant="h5" className="text-gray-600 mb-3">
-              No Registered Voters
-            </Typography>
-            <Typography variant="body1" className="text-gray-500">
-              No voters have registered yet. Registered voters will appear here.
-            </Typography>
-          </Paper>
-        </Box>
-      </Fade>
-    ) : viewMode === "table" ? (
-      <Fade in timeout={800}>
-        <Paper
-          elevation={24}
-          sx={{
-            borderRadius: 4,
-            background: "rgba(255,255,255,0.95)",
-            backdropFilter: "blur(20px)",
-            border: "1px solid rgba(255,255,255,0.2)",
-            overflow: "hidden",
-          }}
-        >
-          <Box
-            sx={{
-              background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-              p: 4,
-              position: "relative",
-              textAlign: "center",
-            }}
-          >
-            <Box className="flex items-center justify-center space-x-4">
-              <Box className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <People className="text-white" />
-              </Box>
-              <Box>
-                <Typography variant="h5" className="font-bold text-white mb-1">
-                  Registered Voters
-                </Typography>
-                <Typography variant="body2" className="text-blue-100">
-                  {votersData.length} voter{votersData.length !== 1 ? "s" : ""} registered
-                </Typography>
-              </Box>
-            </Box>
-            <Box className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></Box>
-            <Box className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></Box>
-          </Box>
+  const fetchVotersData = async () => {
+    try {
+      setLoading(true);
+      const host = import.meta.env.VITE_API_BASE_URL;
+      const response = await axios.get(`${host}/api/voter/all`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
 
-          <Box sx={{ p: 4 }}>
-            <TableContainer>
-              <Table
-                sx={{
-                  "& .MuiTableHead-root": {
-                    "& .MuiTableCell-root": {
-                      background: "linear-gradient(135deg, #f8fafc, #e2e8f0)",
-                      fontWeight: 700,
-                      fontSize: "1rem",
-                      color: "#374151",
-                      borderBottom: "2px solid #e5e7eb",
-                      textAlign: "center",
-                    },
-                  },
-                  "& .MuiTableBody-root": {
-                    "& .MuiTableRow-root": {
-                      transition: "all 0.3s ease",
-                      "&:hover": {
-                        backgroundColor: "rgba(59, 130, 246, 0.05)",
-                        transform: "scale(1.01)",
-                      },
-                    },
-                    "& .MuiTableCell-root": {
-                      borderBottom: "1px solid #f3f4f6",
-                      py: 3,
-                      textAlign: "center",
-                      fontSize: "0.95rem",
-                    },
-                  },
-                }}
-              >
-                <TableHead>
-                  <TableRow>
-                    <TableCell>
-                      <Box className="flex items-center justify-center space-x-2">
-                        <Person className="text-blue-600" />
-                        <span>Voter Name</span>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Box className="flex items-center justify-center space-x-2">
-                        <Email className="text-green-600" />
-                        <span>Email Address</span>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Box className="flex items-center justify-center space-x-2">
-                        <AccountBalanceWallet className="text-purple-600" />
-                        <span>Wallet Address</span>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Box className="flex items-center justify-center space-x-2">
-                        <HowToVote className="text-orange-600" />
-                        <span>Status</span>
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
+      const data = response.data.votersData;
+      setVotersData(data);
 
-                <TableBody>
-                  {votersData.map((voter, index) => (
-                    <Grow in timeout={600 + index * 200} key={voter._id}>
-                      <TableRow>
-                        <TableCell>
-                          <Box className="flex items-center justify-center space-x-3">
-                            <Avatar
-                              sx={{
-                                width: 40,
-                                height: 40,
-                                background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                              }}
-                            >
-                              <Person />
-                            </Avatar>
-                            <Typography variant="body1" className="font-semibold text-gray-800">
-                              {voter.name || "Unknown"}
-                            </Typography>
-                          </Box>
-                        </TableCell>
-                        <TableCell>
-                          <Typography variant="body1" className="text-gray-700">
-                            {voter.email || "N/A"}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography
-                            variant="body2"
-                            className="font-mono text-gray-600"
-                            sx={{ fontSize: "0.8rem" }}
-                          >
-                            {voter.walletAddress || "N/A"}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            icon={<Verified />}
-                            label="Registered"
-                            color="success"
-                            sx={{
-                              fontWeight: 600,
-                              borderRadius: 2,
-                              background: "linear-gradient(135deg, #10b981, #059669)",
-                              color: "white",
-                            }}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    </Grow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Box>
-        </Paper>
-      </Fade>
-    ) : (
-      <Fade in timeout={800}>
-        <Grid container spacing={4} justifyContent="center">
-          {votersData.map((voter, index) => (
-            <Grid item xs={12} sm={6} lg={4} key={voter._id}>
-              <Grow in timeout={600 + index * 200}>
-                <Card
-                  elevation={24}
-                  sx={{
-                    borderRadius: 4,
-                    background: "rgba(255,255,255,0.95)",
-                    backdropFilter: "blur(20px)",
-                    border: "1px solid rgba(255,255,255,0.2)",
-                    overflow: "hidden",
-                    transition: "all 0.3s ease",
-                    "&:hover": {
-                      transform: "translateY(-8px) scale(1.02)",
-                      boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
-                    },
-                  }}
-                >
-                  <Box
-                    sx={{
-                      background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                      p: 3,
-                      position: "relative",
-                    }}
-                  >
-                    <Box className="flex items-center justify-between">
-                      <Box className="flex items-center space-x-3">
-                        <Avatar
-                          sx={{
-                            width: 48,
-                            height: 48,
-                            background: "rgba(255,255,255,0.2)",
-                            backdropFilter: "blur(10px)",
-                          }}
-                        >
-                          <Person className="text-white" />
-                        </Avatar>
-                        <Box>
-                          <Typography variant="h6" className="font-bold text-white">
-                            {voter.name || "Unknown"}
-                          </Typography>
-                          <Typography variant="body2" className="text-blue-100">
-                            Registered Voter
-                          </Typography>
-                        </Box>
-                      </Box>
-                      <Chip
-                        icon={<Verified />}
-                        label="Active"
-                        sx={{
-                          backgroundColor: "rgba(255,255,255,0.2)",
-                          color: "white",
-                          fontWeight: 600,
-                        }}
-                      />
-                    </Box>
-                    <Box className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></Box>
-                  </Box>
+      setStats({
+        total: data.length,
+        verified: data.filter(v => v.email).length,
+        recent: data.filter(v => {
+          const createdAt = new Date(v.createdAt || Date.now());
+          const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+          return createdAt > weekAgo;
+        }).length,
+        active: data.filter(v => v.walletAddress).length,
+      });
 
-                  <CardContent sx={{ p: 4 }}>
-                    <Box className="space-y-4">
-                      <Box className="flex items-center space-x-3">
-                        <Box className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                          <Email className="text-green-600" />
-                        </Box>
-                        <Box>
-                          <Typography variant="body2" className="text-gray-500">
-                            Email Address
-                          </Typography>
-                          <Typography variant="body1" className="font-semibold text-gray-800">
-                            {voter.email || "Not provided"}
-                          </Typography>
-                        </Box>
-                      </Box>
+      setLoading(false);
+    } catch (err) {
+      setError("Failed to retrieve registry data.");
+      setLoading(false);
+      addNotice("Registry sync failed", "error");
+    }
+  };
 
-                      <Box className="flex items-center space-x-3">
-                        <Box className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                          <AccountBalanceWallet className="text-purple-600" />
-                        </Box>
-                        <Box>
-                          <Typography variant="body2" className="text-gray-500">
-                            Wallet Address
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            className="font-mono text-gray-800 break-all"
-                            sx={{ fontSize: "0.875rem" }}
-                          >
-                            {voter.walletAddress || "Not connected"}
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grow>
-            </Grid>
+  useEffect(() => {
+    if (token) fetchVotersData();
+  }, [token]);
+
+  if (loading) return (
+    <div className="min-h-screen bg-[var(--color-surface)] flex flex-col items-center justify-center p-8 relative overflow-hidden">
+      <div className="noise-overlay" />
+      <div className="radial-orb-tl" />
+      <div className="radial-orb-br" />
+      <motion.div 
+        animate={{ rotate: 360 }}
+        transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+        className="w-16 h-16 rounded-full border-4 border-t-[var(--color-primary)] border-r-transparent border-b-[var(--color-primary)] border-l-transparent mb-6 shadow-glow"
+      />
+      <h2 className="text-xl font-headline tracking-widest text-[var(--color-on-surface)] opacity-50 uppercase">Syncing Registry</h2>
+    </div>
+  );
+
+  if (error) return (
+    <div className="min-h-screen bg-[var(--color-surface)] flex flex-col items-center justify-center p-8 relative overflow-hidden">
+      <div className="noise-overlay" />
+      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="ceramic-card p-12 text-center max-w-md">
+        <Icon name="gpp_bad" className="text-7xl text-red-500 mb-6 drop-shadow-lg" />
+        <h2 className="text-3xl font-headline mb-4 text-[var(--color-on-surface)]">Registry Conflict</h2>
+        <p className="text-[var(--color-on-surface-variant)] mb-8 opacity-70 leading-relaxed">{error}</p>
+        <div className="flex gap-4 justify-center">
+          <Button onClick={fetchVotersData} variant="primary" icon="refresh">Retry Sync</Button>
+          <Button onClick={() => navigate("/admin/dashboard")} variant="secondary" icon="arrow_back">Go Home</Button>
+        </div>
+      </motion.div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[var(--color-surface)] relative overflow-hidden font-body text-[var(--color-on-surface)]">
+      <div className="noise-overlay pointer-events-none" />
+      <div className="radial-orb-tl opacity-50" />
+      <div className="radial-orb-br opacity-50" />
+      <div className="particle-field h-screen" />
+
+      {/* Notifications */}
+      <div className="fixed top-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 items-center pointer-events-none">
+        <AnimatePresence>
+          {notices.map(notice => (
+            <motion.div
+              key={notice.id}
+              initial={{ y: -20, opacity: 0, scale: 0.9 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className={`px-6 py-3 rounded-2xl glass shadow-2xl flex items-center gap-3 border ${notice.type === 'error' ? 'border-red-500/30' : 'border-emerald-500/30'}`}
+            >
+              <Icon name={notice.type === 'error' ? 'error' : 'shield_person'} className={notice.type === 'error' ? 'text-red-400' : 'text-emerald-400'} />
+              <span className="font-medium">{notice.message}</span>
+            </motion.div>
           ))}
-        </Grid>
-      </Fade>
-    )}
-  </Box>
-</Box>
+        </AnimatePresence>
+      </div>
 
-            </Box>
-          </Fade>
-        </Container>
-      </Box>
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10 flex flex-col min-h-screen">
+        {/* Header Section */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+          <div className="flex flex-col gap-2">
+            <button 
+              onClick={() => navigate("/admin/dashboard")}
+              className="flex items-center gap-2 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] hover:text-[var(--color-primary)] transition-colors group mb-2"
+            >
+              <Icon name="arrow_back" className="text-sm group-hover:-translate-x-1 transition-transform" />
+              Return to Nexus
+            </button>
+            <h1 className="text-5xl font-headline tracking-tighter text-[var(--color-on-surface)]">
+              Voter <span className="text-[var(--color-primary)] font-medium">Registry</span>
+            </h1>
+            <p className="text-[var(--color-on-surface-variant)] opacity-60 font-body">Manage verified digital identities and protocol eligibility.</p>
+          </div>
 
-      {/* Snackbar for notifications */}
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={4000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbarSeverity}
-          variant="filled"
-          sx={{
-            borderRadius: 3,
-            fontWeight: 500,
-          }}
-        >
-          {snackbarMessage}
-        </Alert>
-      </Snackbar>
-    </Box>
-  )
-}
+          <div className="flex items-center gap-3">
+             <div className="flex bg-[var(--color-surface-container-low)] p-1 rounded-2xl ceramic-card">
+              <button 
+                onClick={() => setViewMode("table")}
+                className={`p-2 rounded-xl transition-all duration-300 flex items-center gap-2 px-4 shadow-none border-none ${viewMode === 'table' ? 'bg-white/10 shadow-glow text-[var(--color-primary)]' : 'text-[var(--color-on-surface-variant)] opacity-50 hover:bg-white/5'}`}
+              >
+                <Icon name="reorder" className="text-xl" />
+                <span className="text-xs font-label uppercase tracking-widest font-bold">List</span>
+              </button>
+              <button 
+                onClick={() => setViewMode("cards")}
+                className={`p-2 rounded-xl transition-all duration-300 flex items-center gap-2 px-4 shadow-none border-none ${viewMode === 'cards' ? 'bg-white/10 shadow-glow text-[var(--color-primary)]' : 'text-[var(--color-on-surface-variant)] opacity-50 hover:bg-white/5'}`}
+              >
+                <Icon name="grid_view" className="text-xl" />
+                <span className="text-xs font-label uppercase tracking-widest font-bold">Grid</span>
+              </button>
+            </div>
+            
+            <Button onClick={fetchVotersData} variant="secondary" icon="refresh" className="p-3">Sync</Button>
+          </div>
+        </div>
 
-export default VoterListPage
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <StatCard label="Total Identities" value={stats.total} icon="group" color="from-blue-500 to-indigo-600" delay={0.1} />
+          <StatCard label="Verified Nodes" value={stats.verified} icon="verified" color="from-emerald-400 to-teal-500" delay={0.2} />
+          <StatCard label="Recent Activity" value={stats.recent} icon="bolt" color="from-amber-400 to-orange-500" delay={0.3} />
+          <StatCard label="Active Wallets" value={stats.active} icon="account_balance_wallet" color="from-purple-500 to-pink-600" delay={0.4} />
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col h-full">
+          <AnimatePresence mode="wait">
+            {votersData.length === 0 ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="ceramic-card flex flex-col items-center justify-center p-20 text-center flex-1"
+              >
+                <div className="w-24 h-24 rounded-full bg-[var(--color-surface-container-high)] flex items-center justify-center mb-6 opacity-30">
+                  <Icon name="person_search" className="text-6xl" />
+                </div>
+                <h3 className="text-2xl font-headline mb-4 opacity-50">Empty Registry</h3>
+                <p className="max-w-md mx-auto text-[var(--color-on-surface-variant)] opacity-40 leading-relaxed font-body">
+                  No registered identities have been detected on the network. Awaiting initial voter registration broadcasts.
+                </p>
+              </motion.div>
+            ) : viewMode === "table" ? (
+              <motion.div
+                key="table"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="ceramic-card overflow-hidden"
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr className="bg-[var(--color-surface-container-low)] text-left">
+                        <th className="px-8 py-5 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] opacity-50">Identity</th>
+                        <th className="px-8 py-5 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] opacity-50">Email Communication</th>
+                        <th className="px-8 py-5 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] opacity-50">Wallet Address</th>
+                        <th className="px-8 py-5 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] opacity-50 text-right">Verification Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {votersData.map((voter, idx) => (
+                        <motion.tr 
+                          key={voter._id}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: idx * 0.05 }}
+                          className="group hover:bg-white/5 transition-colors"
+                        >
+                          <td className="px-8 py-6">
+                            <div className="flex items-center gap-4">
+                              <div className="w-10 h-10 rounded-xl polished-resin shadow-glow flex items-center justify-center text-white font-bold group-hover:scale-110 transition-transform">
+                                {voter.name?.charAt(0) || <Icon name="person" />}
+                              </div>
+                              <span className="font-medium text-[var(--color-on-surface)]">{voter.name || "Anonymous Node"}</span>
+                            </div>
+                          </td>
+                          <td className="px-8 py-6">
+                            <div className="flex items-center gap-2 opacity-70 group-hover:opacity-100 transition-opacity">
+                              <Icon name="mail" className="text-sm text-[var(--color-primary)]" />
+                              <span className="text-sm font-body">{voter.email || "N/A"}</span>
+                            </div>
+                          </td>
+                          <td className="px-8 py-6">
+                            <div className="flex items-center gap-2 group/wallet">
+                              <Icon name="key" className="text-sm text-amber-400 opacity-50" />
+                              <span className="text-xs font-mono opacity-40 group-hover/wallet:opacity-100 transition-opacity truncate max-w-[150px]">
+                                {voter.walletAddress || "Not Linked"}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-8 py-6 text-right">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-label uppercase tracking-widest font-bold">
+                              <Icon name="verified" className="text-xs" />
+                              Registered
+                            </div>
+                          </td>
+                        </motion.tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="cards"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              >
+                {votersData.map((voter, idx) => (
+                  <motion.div
+                    key={voter._id}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: idx * 0.05 }}
+                    className="ceramic-card group p-6 hover:scale-[1.02] transition-transform flex flex-col gap-6"
+                  >
+                    <div className="flex justify-between items-start">
+                      <div className="w-12 h-12 rounded-2xl polished-resin shadow-glow flex items-center justify-center text-white text-xl font-bold">
+                        {voter.name?.charAt(0) || <Icon name="person" />}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-emerald-400">
+                        <Icon name="check_circle" className="text-sm" />
+                        <span className="text-[10px] font-label uppercase tracking-widest font-bold">Active Node</span>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h3 className="text-xl font-headline tracking-tight text-[var(--color-on-surface)] group-hover:text-[var(--color-primary)] transition-colors">
+                        {voter.name || "Anonymous Node"}
+                      </h3>
+                      <p className="text-sm opacity-50 font-body mt-1">{voter.email || "No contact info"}</p>
+                    </div>
+
+                    <div className="pt-4 border-t border-white/5 flex flex-col gap-3">
+                      <div className="flex items-center gap-2 opacity-50">
+                        <Icon name="account_balance_wallet" className="text-sm" />
+                        <span className="text-[10px] font-mono truncate">{voter.walletAddress || "Unlinked Cipher"}</span>
+                      </div>
+                      <div className="flex items-center gap-2 opacity-50">
+                        <Icon name="calendar_today" className="text-sm" />
+                        <span className="text-[10px] font-label uppercase tracking-widest uppercase">Member since {new Date(voter.createdAt || Date.now()).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Footer info */}
+        <div className="mt-12 opacity-30 text-center">
+          <p className="text-xs font-label uppercase tracking-[0.3em]">Identity Protocol v2.5.1 · Transparent Consensus</p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default VoterListPage;

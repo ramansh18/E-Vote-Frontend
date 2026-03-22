@@ -4,31 +4,15 @@ import { useEffect, useState } from "react"
 import axios from "axios"
 import { useParams } from "react-router-dom"
 import { useSelector } from "react-redux"
-import {
-  Card,
-  CardContent,
-  Typography,
-  Button,
-  CircularProgress,
-  Snackbar,
-  Alert,
-  Container,
-  Box,
-  Avatar,
-  Chip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  useTheme,
-  useMediaQuery,
-  Paper,
-  Fade,
-  Grow,
-} from "@mui/material"
-import { HowToVote, Timer, CheckCircle, Verified, Person, Warning } from "@mui/icons-material"
 import dayjs from "dayjs"
 import duration from "dayjs/plugin/duration"
+
+// Custom Icon component using Material Symbols
+const Icon = ({ name, className = "" }) => (
+  <span className={`material-symbols-outlined ${className}`} style={{ fontVariationSettings: "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>
+    {name}
+  </span>
+);
 
 dayjs.extend(duration)
 
@@ -50,9 +34,6 @@ const VotePage = () => {
     ended: false,
   })
   const { electionId } = useParams()
-
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"))
 
   const showSnackbar = (message, severity = "success") => {
     setSnackbar({ open: true, message, severity })
@@ -257,700 +238,279 @@ const VotePage = () => {
 
   if (initialLoading) {
     return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
+      <div className="min-h-screen bg-surface flex items-center justify-center relative overflow-hidden">
+        <div className="noise-overlay" />
+        <div className="radial-orb-tl" />
+        <div className="radial-orb-br" />
+        <div className="text-center relative z-10 transition-all duration-1000 animate-pulse">
+          <div className="w-24 h-24 mx-auto mb-8 polished-resin rounded-[32px] flex items-center justify-center shadow-2xl animate-spin-slow">
+            <Icon name="how_to_vote" className="text-on-primary text-5xl" />
+          </div>
+          <h2 className="text-xl font-label text-primary tracking-[0.2em] uppercase font-bold">
+            Synchronizing Ballot...
+          </h2>
         </div>
-
-        <Box className="relative z-10 flex justify-center items-center min-h-screen">
-          <Box className="text-center">
-            <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center animate-pulse shadow-2xl">
-              <HowToVote className="text-white text-4xl" />
-            </Box>
-            <Typography variant="h5" className="text-gray-700 mb-2">
-              Loading Voting Portal...
-            </Typography>
-            <CircularProgress size={40} sx={{ color: "#3b82f6" }} />
-          </Box>
-        </Box>
-      </Box>
-    )
+      </div>
+    );
   }
 
   return (
-    <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-400/10 to-pink-400/10 rounded-full blur-3xl animate-bounce"></div>
-      </div>
-
-      {/* Floating particles */}
-      <div className="absolute inset-0">
-        {[...Array(20)].map((_, i) => (
+    <div className="min-h-screen bg-surface text-on-surface relative overflow-hidden font-body selection:bg-primary/30">
+      {/* Background Decor */}
+      <div className="noise-overlay" />
+      <div className="radial-orb-tl" />
+      <div className="radial-orb-br" />
+      <div className="particle-field">
+        {[...Array(25)].map((_, i) => (
           <div
             key={i}
-            className="absolute w-2 h-2 bg-blue-400/30 rounded-full animate-ping"
+            className="particle w-1 h-1"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
+              animationDuration: `${12 + Math.random() * 18}s`,
+              animationDelay: `${Math.random() * 5}s`,
             }}
-          ></div>
+          />
         ))}
       </div>
 
-      <Container maxWidth="lg" className="relative z-10 py-8">
-        <Fade in timeout={1000}>
-          <div>
-            {/* Header Section with Timer */}
-            <Box className="text-center mb-8">
-              <Box className="flex justify-center mb-6">
-                <Box className="relative">
-                  <Box className="w-20 h-20 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center shadow-2xl">
-                    <HowToVote className="text-white text-4xl" />
-                  </Box>
-                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-green-400 to-blue-500 rounded-full animate-ping"></div>
-                </Box>
-              </Box>
-              <Typography
-                variant="h3"
-                className="font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-4"
-              >
-                Cast Your Vote
-              </Typography>
-              <Box className='flex justify-center'>
-                <Typography variant="h6" className="text-gray-600 max-w-xl mx-auto leading-relaxed mb-6">
-                Choose your candidate and participate in shaping the future. Your voice matters in this democratic
-                process.
-              </Typography>
-              </Box>
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10">
+        {/* Header Section */}
+        <header className="flex flex-col items-center text-center mb-16 animate-fade-in">
+          <div className="w-20 h-20 polished-resin rounded-[32px] flex items-center justify-center shadow-2xl mb-8 group hover:rotate-12 transition-transform duration-500">
+            <Icon name="how_to_vote" className="text-on-primary text-4xl" />
+          </div>
+          <h1 className="text-5xl md:text-7xl font-headline font-black italic tracking-tighter mb-4 bg-gradient-to-b from-on-surface to-on-surface-variant bg-clip-text text-transparent">
+            Secure <span className="text-primary italic">Ballot</span>
+          </h1>
+          <p className="max-w-2xl text-on-surface-variant opacity-60 text-lg leading-relaxed mb-10">
+            Your sovereign voice, cryptographically secured. Select your representative with finality and precision.
+          </p>
 
-              {/* Election Timer */}
-              <Paper
-                elevation={24}
-                sx={{
-                  borderRadius: 4,
-                  background: "rgba(255,255,255,0.95)",
-                  backdropFilter: "blur(20px)",
-                  border: "1px solid rgba(255,255,255,0.2)",
-                  p: 4,
-                  maxWidth: 600,
-                  mx: "auto",
-                  position: "relative",
-                  overflow: "hidden",
-                }}
-              >
-                <Box
-                  sx={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 4,
-                    background: timeRemaining.ended
-                      ? "linear-gradient(90deg, #ef4444, #dc2626)"
-                      : "linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e)",
-                  }}
-                />
+          {/* Election Timer / Status */}
+          <div className="ceramic-card p-8 rounded-[40px] border border-white/10 max-w-2xl w-full relative overflow-hidden shadow-2xl">
+            <div className={`absolute top-0 left-0 right-0 h-1 transition-all duration-1000 ${
+              timeRemaining.ended ? 'bg-secondary' : 'bg-primary'
+            }`} style={{ width: timeRemaining.ended ? '100%' : '60%' }} />
 
-                <Box className="flex items-center justify-center gap-2 mb-3">
-                  <Timer sx={{ color: timeRemaining.ended ? "#dc2626" : "#ef4444", fontSize: 28 }} />
-                  <Typography variant="h5" className="font-bold text-gray-800">
-                    {timeRemaining.ended ? "Election Has Ended" : "Election Ends In"}
-                  </Typography>
-                </Box>
+            <div className="flex items-center justify-center gap-3 mb-8">
+              <Icon name={timeRemaining.ended ? "timer_off" : "timer"} className={timeRemaining.ended ? "text-secondary" : "text-primary"} />
+              <h4 className="font-label text-xs font-black uppercase tracking-[0.3em]">
+                {timeRemaining.ended ? "Mandate Cycle Concluded" : "Voting Window Active"}
+              </h4>
+            </div>
 
-                {!timeRemaining.ended ? (
-                  <>
-                    <Box className="flex justify-center gap-4">
-                      {timeRemaining.days > 0 && (
-                        <Box className="text-center">
-                          <Box
-                            sx={{
-                              width: 60,
-                              height: 60,
-                              borderRadius: 2,
-                              background: "linear-gradient(135deg, #ef4444, #dc2626)",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              mb: 1,
-                              boxShadow: "0 4px 16px rgba(239, 68, 68, 0.3)",
-                            }}
-                          >
-                            <Typography variant="h5" className="font-bold text-white">
-                              {timeRemaining.days}
-                            </Typography>
-                          </Box>
-                          <Typography variant="caption" className="text-gray-600 font-semibold">
-                            DAYS
-                          </Typography>
-                        </Box>
-                      )}
-
-                      <Box className="text-center">
-                        <Box
-                          sx={{
-                            width: 60,
-                            height: 60,
-                            borderRadius: 2,
-                            background: "linear-gradient(135deg, #f97316, #ea580c)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            mb: 1,
-                            boxShadow: "0 4px 16px rgba(249, 115, 22, 0.3)",
-                          }}
-                        >
-                          <Typography variant="h5" className="font-bold text-white">
-                            {String(timeRemaining.hours).padStart(2, "0")}
-                          </Typography>
-                        </Box>
-                        <Typography variant="caption" className="text-gray-600 font-semibold">
-                          HOURS
-                        </Typography>
-                      </Box>
-
-                      <Box className="text-center">
-                        <Box
-                          sx={{
-                            width: 60,
-                            height: 60,
-                            borderRadius: 2,
-                            background: "linear-gradient(135deg, #eab308, #ca8a04)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            mb: 1,
-                            boxShadow: "0 4px 16px rgba(234, 179, 8, 0.3)",
-                          }}
-                        >
-                          <Typography variant="h5" className="font-bold text-white">
-                            {String(timeRemaining.minutes).padStart(2, "0")}
-                          </Typography>
-                        </Box>
-                        <Typography variant="caption" className="text-gray-600 font-semibold">
-                          MINUTES
-                        </Typography>
-                      </Box>
-
-                      <Box className="text-center">
-                        <Box
-                          sx={{
-                            width: 60,
-                            height: 60,
-                            borderRadius: 2,
-                            background: "linear-gradient(135deg, #22c55e, #16a34a)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            mb: 1,
-                            boxShadow: "0 4px 16px rgba(34, 197, 94, 0.3)",
-                            animation:
-                              timeRemaining.hours === 0 && timeRemaining.minutes < 5 ? "pulse 1s infinite" : "none",
-                          }}
-                        >
-                          <Typography variant="h5" className="font-bold text-white">
-                            {String(timeRemaining.seconds).padStart(2, "0")}
-                          </Typography>
-                        </Box>
-                        <Typography variant="caption" className="text-gray-600 font-semibold">
-                          SECONDS
-                        </Typography>
-                      </Box>
-                    </Box>
-
-                    {timeRemaining.hours === 0 && timeRemaining.minutes < 10 && (
-                      <Box className="mt-3 text-center">
-                        <Typography variant="body2" className="text-red-600 font-semibold animate-pulse">
-                          ⚠️ Election closing soon! Cast your vote now.
-                        </Typography>
-                      </Box>
-                    )}
-                  </>
-                ) : (
-                  <Box className="text-center">
-                    <Box
-                      sx={{
-                        width: 80,
-                        height: 80,
-                        borderRadius: 4,
-                        background: "linear-gradient(135deg, #dc2626, #991b1b)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        mx: "auto",
-                        mb: 3,
-                        boxShadow: "0 8px 32px rgba(220, 38, 38, 0.3)",
-                      }}
-                    >
-                      <Typography variant="h3" className="font-bold text-white">
-                        ⏰
-                      </Typography>
-                    </Box>
-                    <Typography variant="h6" className="text-red-600 font-bold mb-2">
-                      Voting Period Has Ended
-                    </Typography>
-                    <Typography variant="body1" className="text-gray-600 mb-4">
-                      This election is now closed. Thank you for your participation in the democratic process.
-                    </Typography>
-
-                    {/* View Results Button */}
-                    <Button
-                      variant="contained"
-                      size="large"
-                      onClick={() => {
-                        // Navigate to results page - you can implement this navigation
-                        window.location.href = `/result/${electionId}`
-                      }}
-                      sx={{
-                        px: 6,
-                        py: 2,
-                        fontSize: 16,
-                        fontWeight: 700,
-                        borderRadius: 4,
-                        textTransform: "none",
-                        background: "linear-gradient(135deg, #059669, #047857)",
-                        boxShadow: "0 8px 32px rgba(5, 150, 105, 0.3)",
-                        transition: "all 0.3s ease",
-                        "&:hover": {
-                          background: "linear-gradient(135deg, #047857, #065f46)",
-                          boxShadow: "0 12px 40px rgba(5, 150, 105, 0.4)",
-                          transform: "translateY(-2px) scale(1.02)",
-                        },
-                      }}
-                    >
-                      🏆 View Election Results
-                    </Button>
-                  </Box>
-                )}
-              </Paper>
-            </Box>
-
-            {/* Candidates Section - Only show when election is active */}
-            {!timeRemaining.ended && (
-              <Box className="mb-8">
-                <Typography variant="h4" className="font-bold text-gray-800 mb-2 text-center">
-                  Choose Your Candidate
-                </Typography>
-                <Typography variant="body1" className="text-gray-600 mb-8 text-center">
-                  Select the candidate that best represents your vision for the future
-                </Typography>
-
-                {candidates.length > 0 ? (
-                  <div className="space-y-6">
-                    {candidates.map((candidate, index) => {
-                      const isSelected = selectedCandidate === candidate.walletAddress
-                      const partyGradient = getPartyColor(candidate.party)
-
-                      return (
-                        <Grow in timeout={1000 + index * 200} key={candidate._id}>
-                          <Card
-                            onClick={() => handleCandidateSelect(candidate.walletAddress)}
-                            sx={{
-                              borderRadius: 4,
-                              background: "rgba(255,255,255,0.95)",
-                              backdropFilter: "blur(20px)",
-                              border: isSelected ? "2px solid #3b82f6" : "1px solid rgba(255,255,255,0.2)",
-                              overflow: "hidden",
-                              cursor: "pointer",
-                              transition: "all 0.3s ease",
-                              position: "relative",
-                              "&:hover": {
-                                transform: "translateY(-4px) scale(1.01)",
-                                boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
-                              },
-                              ...(isSelected && {
-                                boxShadow: "0 20px 60px rgba(59, 130, 246, 0.3)",
-                                transform: "translateY(-4px) scale(1.01)",
-                              }),
-                            }}
-                          >
-                            {/* Top accent bar */}
-                            <Box
-                              sx={{
-                                height: 4,
-                                background: isSelected ? "linear-gradient(90deg, #3b82f6, #8b5cf6)" : partyGradient,
-                              }}
-                            />
-
-                            {/* Selection indicator */}
-                            {isSelected && (
-                              <Box
-                                sx={{
-                                  position: "absolute",
-                                  top: 16,
-                                  right: 16,
-                                  zIndex: 2,
-                                }}
-                              >
-                                <Box
-                                  sx={{
-                                    width: 32,
-                                    height: 32,
-                                    borderRadius: "50%",
-                                    background: "linear-gradient(135deg, #10b981, #059669)",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    boxShadow: "0 4px 12px rgba(16, 185, 129, 0.4)",
-                                    animation: "pulse 2s infinite",
-                                  }}
-                                >
-                                  <CheckCircle sx={{ color: "white", fontSize: 20 }} />
-                                </Box>
-                              </Box>
-                            )}
-
-                            <CardContent sx={{ p: 3 }}>
-                              <Box className="flex items-start gap-6">
-                                {/* Party Symbol */}
-                                <Box className="flex-shrink-0">
-      <Avatar
-        sx={{
-          width: 80,
-          height: 80,
-          background : "white",
-          fontSize: 24,
-          fontWeight: "bold",
-          color: "white",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-          border: "3px solid rgba(255,255,255,0.8)",
-          overflow: "hidden",
-        }}
-      >
-        {!imgError && candidate.symbolUrl ? (
-          <img
-            src={candidate.symbolUrl}
-            alt={`${candidate.party} Symbol`}
-            onError={() => setImgError(true)}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-            }}
-          />
-        ) : (
-          generatePartySymbol(candidate.party)
-        )}
-      </Avatar>
-    </Box>
-
-                                {/* Candidate Information */}
-                                <Box className="flex-1 min-w-0">
-                                  <Box className="flex items-center gap-3 mb-3">
-                                    <Typography variant="h5" className="font-bold text-gray-800 capitalize">
-                                      {candidate.user?.name || "Unknown Candidate"}
-                                    </Typography>
-                                    <Chip
-                                      icon={<Verified sx={{ color: "white" }} />}
-                                      label="Verified"
-                                      size="small"
-                                      sx={{
-                                        background: "linear-gradient(135deg, #10b981, #059669)",
-                                        color: "white",
-                                        fontWeight: 600,
-                                      }}
-                                    />
-                                  </Box>
-
-                                  <Box className="flex items-center gap-2 mb-4">
-                                    <Chip
-                                      label={candidate.party || "Independent"}
-                                      sx={{
-                                        background: partyGradient,
-                                        color: "white",
-                                        fontWeight: 600,
-                                        fontSize: "0.875rem",
-                                      }}
-                                    />
-                                  </Box>
-
-                                  <Typography
-                                    variant="h6"
-                                    className="text-blue-600 font-semibold mb-3 italic"
-                                    sx={{ fontSize: "1.1rem" }}
-                                  >
-                                    "{candidate.motto}"
-                                  </Typography>
-
-                                  
-
-                                  {/* Additional candidate info */}
-                                  <Box className="flex items-center gap-4 mt-4">
-                                    <Box className="flex items-center gap-1">
-                                      <Person sx={{ color: "#6b7280", fontSize: 18 }} />
-                                      <Typography variant="body2" className="text-gray-500">
-                                        Candidate ID: {candidate._id?.slice(-6).toUpperCase() || "N/A"}
-                                      </Typography>
-                                    </Box>
-                                  </Box>
-                                </Box>
-                              </Box>
-                            </CardContent>
-                          </Card>
-                        </Grow>
-                      )
-                    })}
+            {!timeRemaining.ended ? (
+              <div className="flex justify-center gap-4">
+                {[
+                   { label: 'Days', value: timeRemaining.days },
+                   { label: 'Hrs', value: timeRemaining.hours },
+                   { label: 'Min', value: timeRemaining.minutes },
+                   { label: 'Sec', value: timeRemaining.seconds }
+                ].map((unit, idx) => (
+                  <div key={idx} className="flex flex-col items-center">
+                    <div className="w-16 h-16 rounded-2xl bg-on-surface/5 flex items-center justify-center border border-white/5 mb-2 shadow-inner group transition-all">
+                       <span className="text-2xl font-headline font-black tracking-tighter">{String(unit.value).padStart(2, '0')}</span>
+                    </div>
+                    <span className="text-[10px] font-label font-bold uppercase tracking-widest opacity-30">{unit.label}</span>
                   </div>
-                ) : (
-                  <Fade in timeout={800}>
-                    <Paper
-                      elevation={24}
-                      sx={{
-                        borderRadius: 4,
-                        background: "rgba(255,255,255,0.95)",
-                        backdropFilter: "blur(20px)",
-                        border: "1px solid rgba(255,255,255,0.2)",
-                        p: 8,
-                        textAlign: "center",
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          width: 80,
-                          height: 80,
-                          borderRadius: 4,
-                          background: "linear-gradient(135deg, #f59e0b, #d97706)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          mx: "auto",
-                          mb: 3,
-                          boxShadow: "0 8px 32px rgba(245, 158, 11, 0.3)",
-                        }}
-                      >
-                        <Warning sx={{ color: "white", fontSize: 40 }} />
-                      </Box>
-                      <Typography variant="h5" className="font-bold text-gray-800 mb-2">
-                        No Candidates Available
-                      </Typography>
-                      <Typography variant="body1" className="text-gray-600">
-                        There are currently no approved candidates for this election. Please check back later.
-                      </Typography>
-                    </Paper>
-                  </Fade>
-                )}
-              </Box>
-            )}
-
-            {/* Vote Button - Only show when election is active */}
-            {!timeRemaining.ended && candidates.length > 0 && (
-              <Box className="text-center">
-                <Button
-                  variant="contained"
-                  size="large"
-                  onClick={handleVoteClick}
-                  disabled={!selectedCandidate || loading}
-                  startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <HowToVote />}
-                  sx={{
-                    px: 6,
-                    py: 2,
-                    fontSize: 18,
-                    fontWeight: 700,
-                    borderRadius: 4,
-                    textTransform: "none",
-                    background: selectedCandidate
-                      ? "linear-gradient(135deg, #3b82f6, #8b5cf6)"
-                      : "linear-gradient(135deg, #9ca3af, #6b7280)",
-                    boxShadow: selectedCandidate
-                      ? "0 8px 32px rgba(59, 130, 246, 0.3)"
-                      : "0 4px 16px rgba(156, 163, 175, 0.3)",
-                    transition: "all 0.3s ease",
-                    "&:hover": {
-                      ...(selectedCandidate && {
-                        background: "linear-gradient(135deg, #2563eb, #7c3aed)",
-                        boxShadow: "0 12px 40px rgba(59, 130, 246, 0.4)",
-                        transform: "translateY(-2px) scale(1.02)",
-                      }),
-                    },
-                    "&:disabled": {
-                      background: "linear-gradient(135deg, #9ca3af, #6b7280)",
-                    },
-                  }}
-                >
-                  {loading ? "Casting Vote..." : "Cast Your Vote"}
-                </Button>
-
-                {!selectedCandidate && (
-                  <Typography variant="body2" className="text-gray-500 mt-3">
-                    Please select a candidate to proceed
-                  </Typography>
-                )}
-              </Box>
+                ))}
+              </div>
+            ) : (
+              <div className="py-2">
+                 <div className="text-3xl font-headline font-black italic tracking-tighter mb-4">Ballot Box Sealed</div>
+                 <button 
+                  onClick={() => window.location.href = `/result/${electionId}`}
+                  className="px-8 py-3 rounded-full bg-primary/10 border border-primary/20 text-primary font-label text-[10px] font-black uppercase tracking-[0.2em] hover:bg-primary hover:text-on-primary transition-all active:scale-95"
+                 >
+                   Audit Outcomes
+                 </button>
+              </div>
             )}
           </div>
-        </Fade>
-      </Container>
+        </header>
+
+        {/* Candidates Section */}
+        {!timeRemaining.ended && (
+          <section className="mb-20 animate-fade-in-up delay-200">
+            <div className="flex flex-col items-center mb-12">
+              <h2 className="text-3xl font-headline font-black italic tracking-tighter mb-2">The Contenders</h2>
+              <div className="h-1 w-12 bg-primary/30 rounded-full" />
+            </div>
+
+            {candidates.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+                {candidates.map((candidate, index) => {
+                  const isSelected = selectedCandidate === candidate.walletAddress;
+                  return (
+                    <div
+                      key={candidate._id}
+                      onClick={() => handleCandidateSelect(candidate.walletAddress)}
+                      className={`ceramic-card p-6 rounded-[32px] cursor-pointer transition-all duration-500 relative group overflow-hidden border ${
+                        isSelected 
+                          ? 'border-primary shadow-[0_0_40px_rgba(var(--primary-rgb),0.2)] bg-primary/5' 
+                          : 'border-white/5 hover:border-white/20'
+                      }`}
+                    >
+                      {/* Selection Glow */}
+                      {isSelected && <div className="absolute inset-0 bg-primary/5 animate-pulse" />}
+                      
+                      <div className="flex items-center gap-6 relative z-10">
+                        <div className="w-20 h-20 rounded-2xl overflow-hidden bg-on-surface/5 border border-white/10 group-hover:scale-105 transition-transform">
+                          {!imgError && candidate.symbolUrl ? (
+                            <img
+                              src={candidate.symbolUrl}
+                              alt={candidate.party}
+                              onError={() => setImgError(true)}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center font-headline font-black text-2xl opacity-20 capitalize">
+                              {generatePartySymbol(candidate.party)}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="text-xl font-headline font-black tracking-tight capitalize">
+                              {candidate.user?.name || "Independent"}
+                            </h3>
+                            <Icon name="verified" className="text-primary text-sm" />
+                          </div>
+                          <div className="font-label text-[10px] font-black uppercase tracking-[0.2em] text-on-surface-variant opacity-40 mb-3">
+                            {candidate.party || "No Affiliation"}
+                          </div>
+                          <p className="text-sm text-on-surface-variant opacity-60 italic leading-relaxed line-clamp-2">
+                             "{candidate.motto}"
+                          </p>
+                        </div>
+
+                        {/* Radio box replacement */}
+                        <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${
+                          isSelected ? 'border-primary bg-primary shadow-lg shadow-primary/30' : 'border-white/10 hover:border-white/30'
+                        }`}>
+                          {isSelected && <Icon name="check" className="text-on-primary text-xl" />}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="ceramic-card p-16 rounded-[40px] text-center border border-white/5 max-w-xl mx-auto">
+                <div className="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center mx-auto mb-6">
+                  <Icon name="warning" className="text-secondary" />
+                </div>
+                <h3 className="text-2xl font-headline font-black italic tracking-tighter mb-2">No Candidates Found</h3>
+                <p className="text-on-surface-variant opacity-50">This mandate cycle has no valid contenders registered yet.</p>
+              </div>
+            )}
+
+            {/* Voting Action */}
+            <div className="flex flex-col items-center gap-6">
+              <button
+                onClick={handleVoteClick}
+                disabled={!selectedCandidate || loading}
+                className={`polished-resin px-12 py-5 rounded-full flex items-center gap-4 transition-all active:scale-95 shadow-2xl relative overflow-hidden group ${
+                  !selectedCandidate || loading ? 'opacity-40 grayscale pointer-events-none' : ''
+                }`}
+              >
+                {loading ? (
+                    <Icon name="sync" className="animate-spin text-2xl" />
+                ) : (
+                    <Icon name="how_to_vote" className="group-hover:translate-y-[-2px] transition-transform" />
+                )}
+                <span className="font-label text-xs font-black uppercase tracking-[0.4em]">
+                  {loading ? "Transmitting..." : "Cast Your Vote"}
+                </span>
+              </button>
+              
+              {!selectedCandidate && (
+                <p className="text-[10px] font-label font-bold uppercase tracking-widest opacity-30 animate-pulse">
+                  Select a candidate to authorize voting
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+      </div>
 
       {/* Confirmation Dialog */}
-      <Dialog
-        open={confirmDialog}
-        onClose={() => setConfirmDialog(false)}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: 4,
-            background: "rgba(255,255,255,0.95)",
-            backdropFilter: "blur(20px)",
-            border: "1px solid rgba(255,255,255,0.2)",
-          },
-        }}
-      >
-        <DialogTitle sx={{ textAlign: "center", pb: 2 }}>
-          <Box
-            sx={{
-              width: 64,
-              height: 64,
-              borderRadius: 4,
-              background: "linear-gradient(135deg, #f59e0b, #d97706)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              mx: "auto",
-              mb: 2,
-              boxShadow: "0 8px 32px rgba(245, 158, 11, 0.3)",
-            }}
-          >
-            <Warning sx={{ color: "white", fontSize: 32 }} />
-          </Box>
-          <Typography variant="h5" className="font-bold text-gray-800">
-            Confirm Your Vote
-          </Typography>
-        </DialogTitle>
+      {confirmDialog && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 animate-fade-in">
+          <div className="absolute inset-0 bg-surface/80 backdrop-blur-xl" onClick={() => setConfirmDialog(false)} />
+          <div className="ceramic-card max-w-lg w-full p-10 rounded-[40px] border border-white/10 relative z-10 shadow-[0_0_100px_rgba(0,0,0,0.5)] animate-zoom-in">
+            <div className="flex flex-col items-center text-center">
+              <div className="w-16 h-16 rounded-3xl bg-secondary/10 flex items-center justify-center mb-6">
+                 <Icon name="warning" className="text-secondary text-3xl" />
+              </div>
+              <h3 className="text-3xl font-headline font-black italic tracking-tighter mb-4 text-secondary">Authorize Vote?</h3>
+              <p className="text-on-surface-variant opacity-60 mb-8 leading-relaxed">
+                You are about to cryptographically bind your identity to this selection. This action is irreversible.
+              </p>
 
-        <DialogContent sx={{ textAlign: "center", pb: 2 }}>
-          <Typography variant="body1" className="text-gray-600 mb-4">
-            You are about to cast your vote for:
-          </Typography>
+              {/* Selection Summary */}
+              {selectedCandidate && (
+                <div className="w-full bg-on-surface/5 rounded-3xl p-6 border border-white/5 mb-8 text-left">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center font-headline font-black text-primary">
+                      {candidates.find(c => c.walletAddress === selectedCandidate)?.party?.substring(0,2).toUpperCase() || "IN"}
+                    </div>
+                    <div>
+                      <div className="font-headline font-bold tracking-tight">
+                        {candidates.find(c => c.walletAddress === selectedCandidate)?.user?.name || "Candidate"}
+                      </div>
+                      <div className="font-label text-[10px] font-black uppercase tracking-[0.2em] opacity-30">
+                        {candidates.find(c => c.walletAddress === selectedCandidate)?.party || "Independent"}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
-          {selectedCandidate && (
-            <Paper
-              sx={{
-                p: 3,
-                borderRadius: 3,
-                background: "linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1))",
-                border: "1px solid rgba(59, 130, 246, 0.2)",
-              }}
-            >
-              {candidates
-                .filter((c) => c.walletAddress === selectedCandidate)
-                .map((candidate) => (
-                  <Box key={candidate._id} className="flex items-center gap-4">
-                    <Avatar
-                      sx={{
-                        width: 60,
-                        height: 60,
-                        background: getPartyColor(candidate.party),
-                        fontSize: 20,
-                        fontWeight: "bold",
-                        color: "white",
-                      }}
-                    >
-                      {generatePartySymbol(candidate.party)}
-                    </Avatar>
-                    <Box className="text-left">
-                      <Typography variant="h6" className="font-bold text-gray-800">
-                        {candidate.user?.name || "Unknown Candidate"}
-                      </Typography>
-                      <Typography variant="body2" className="text-gray-600">
-                        {candidate.party || "Independent"}
-                      </Typography>
-                    </Box>
-                  </Box>
-                ))}
-            </Paper>
-          )}
+              <div className="flex gap-4 w-full">
+                <button 
+                  onClick={() => setConfirmDialog(false)}
+                  className="flex-1 px-8 py-4 rounded-full border border-white/10 font-label text-[10px] font-black uppercase tracking-[0.2em] hover:bg-white/5 transition-all"
+                >
+                  Retract
+                </button>
+                <button 
+                  onClick={castVote}
+                  disabled={loading}
+                  className="flex-1 polished-resin px-8 py-4 rounded-full font-label text-[10px] font-black uppercase tracking-[0.2em] shadow-xl hover:scale-105 active:scale-95 transition-all"
+                >
+                  {loading ? "Transmitting..." : "Confirm & Cast"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
-          <Box
-            sx={{
-              mt: 3,
-              p: 2,
-              borderRadius: 2,
-              background: "linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.1))",
-              border: "1px solid rgba(245, 158, 11, 0.2)",
-            }}
-          >
-            <Typography variant="body2" className="text-amber-800 font-semibold">
-              ⚠️ This action cannot be undone. Your vote will be permanently recorded.
-            </Typography>
-          </Box>
-        </DialogContent>
-
-        <DialogActions sx={{ p: 3, gap: 2 }}>
-          <Button
-            onClick={() => setConfirmDialog(false)}
-            variant="outlined"
-            size="large"
-            disabled={loading}
-            sx={{
-              flex: 1,
-              borderRadius: 3,
-              borderColor: "#d1d5db",
-              color: "#6b7280",
-              "&:hover": {
-                borderColor: "#9ca3af",
-                backgroundColor: "rgba(156, 163, 175, 0.1)",
-              },
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={castVote}
-            variant="contained"
-            size="large"
-            disabled={loading}
-            sx={{
-              flex: 1,
-              borderRadius: 3,
-              background: "linear-gradient(135deg, #10b981, #059669)",
-              "&:hover": {
-                background: "linear-gradient(135deg, #059669, #047857)",
-                transform: "translateY(-1px)",
-              },
-            }}
-          >
-            {loading ? (
-              <Box className="flex items-center gap-2">
-                <CircularProgress size={20} color="inherit" />
-                <span>Voting...</span>
-              </Box>
-            ) : (
-              "Confirm Vote"
-            )}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Snackbar */}
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={4000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbar.severity}
-          sx={{
-            width: "100%",
-            borderRadius: 3,
-            backdropFilter: "blur(20px)",
-            fontWeight: 600,
-          }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </Box>
-  )
-}
+      {/* Snackbar / Notification */}
+      {snackbar.open && (
+        <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-[200] animate-bounce-in">
+          <div className={`polished-resin px-8 py-4 rounded-full shadow-2xl flex items-center gap-4 border ${
+            snackbar.severity === 'error' ? 'border-secondary/30' : 'border-primary/30'
+          }`}>
+            <Icon 
+              name={snackbar.severity === 'error' ? 'error' : 'check_circle'} 
+              className={snackbar.severity === 'error' ? 'text-secondary' : 'text-primary'} 
+            />
+            <span className="font-label text-[10px] font-black uppercase tracking-[0.2em]">
+              {snackbar.message}
+            </span>
+            <button onClick={handleCloseSnackbar} className="ml-4 opacity-50 hover:opacity-100 transition-opacity">
+              <Icon name="close" className="text-sm" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export default VotePage

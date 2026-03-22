@@ -1,6 +1,4 @@
-
 import { useRef, useEffect } from "react"
-import { TextField, Box } from "@mui/material"
 
 const OTPInput = ({ value, onChange, length = 6, autoFocus = false }) => {
   const inputs = useRef([])
@@ -51,31 +49,20 @@ const OTPInput = ({ value, onChange, length = 6, autoFocus = false }) => {
   }
 
   return (
-    <Box display="flex" gap={1} justifyContent="center">
+    <div className="flex gap-3 justify-center">
       {Array.from({ length }).map((_, index) => (
-        <TextField
+        <input
           key={index}
-          inputRef={(el) => (inputs.current[index] = el)}
-          inputProps={{
-            maxLength: 1,
-            style: { textAlign: "center", fontSize: "1.5rem" },
-          }}
+          ref={(el) => (inputs.current[index] = el)}
+          type="text"
+          maxLength={1}
           value={value[index] || ""}
           onChange={(e) => handleChange(e, index)}
           onKeyDown={(e) => handleKeyDown(e, index)}
-          variant="outlined"
-          size="small"
-          sx={{
-            width: 48,
-            transition: "box-shadow 0.2s",
-            "& input:focus": {
-              boxShadow: "0 0 0 2px #3b82f6",
-              borderRadius: "4px",
-            },
-          }}
+          className="w-12 h-14 bg-[#111315] border border-white/5 rounded-xl text-center text-white text-2xl font-headline font-bold focus:outline-none focus:border-primary/50 transition-all focus:shadow-[0_0_20px_rgba(127,241,222,0.1)] outline-none"
         />
       ))}
-    </Box>
+    </div>
   )
 }
 

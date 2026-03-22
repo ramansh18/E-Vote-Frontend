@@ -1,995 +1,379 @@
-"use client"
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 
-import { useState, useEffect } from "react"
-import axios from "axios"
-import { useSelector } from "react-redux"
-import {
-  Container,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  CircularProgress,
-  Alert,
-  Box,
-  Paper,
-  Avatar,
-  Chip,
-  IconButton,
-  Tooltip,
-  Fade,
-  Grow,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Snackbar,
-  Button,
-} from "@mui/material"
-import {
-  ArrowBack,
-  Refresh,
-  Search,
-  FilterList,
-  ViewList,
-  GridView,
-  EmojiEvents as TrophyIcon,
-  CalendarToday,
-  AccessTime,
-  HowToVote,
-  Visibility,
-  Error as ErrorIcon,
-  CheckCircle,
-  BarChart,
-  Assessment,
-  Timeline,
-  Event,
-  PersonOutline,
-  Poll,
-} from "@mui/icons-material"
-import { useNavigate } from "react-router-dom"
+// UI Components
+const Icon = ({ name, className = "" }) => <span className={`material-symbols-outlined ${className}`}>{name}</span>;
 
-const AdminElectionResults = () => {
-  const [completedElections, setCompletedElections] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-  const [viewMode, setViewMode] = useState("table") // 'table' or 'cards'
-  const [snackbarOpen, setSnackbarOpen] = useState(false)
-  const [snackbarMessage, setSnackbarMessage] = useState("")
-  const [snackbarSeverity, setSnackbarSeverity] = useState("success")
-  const [stats, setStats] = useState({
-    totalCompleted: 0,
-    totalVotes: 0,
-    averageParticipation: 0,
-    thisMonth: 0,
-  })
+const Button = ({ children, onClick, variant = "primary", className = "", icon }) => {
+  const baseStyles = "relative flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium transition-all duration-300 overflow-hidden group active:scale-95";
+  const variants = {
+    primary: "polished-resin shadow-glow text-white hover:brightness-110",
+    secondary: "ceramic-card text-[var(--color-on-surface)] hover:bg-[var(--color-surface-container-high)]",
+    glass: "backdrop-blur-md bg-white/10 text-white hover:bg-white/20 border border-white/10",
+    ghost: "text-[var(--color-on-surface-variant)] hover:bg-white/5"
+  };
 
-  const token = useSelector((state) => state.auth.token)
-  const navigate = useNavigate()
+  return (
+    <button onClick={onClick} className={`${baseStyles} ${variants[variant]} ${className}`}>
+      {icon && <Icon name={icon} className="text-xl group-hover:rotate-12 transition-transform" />}
+      {children}
+    </button>
+  );
+};
+
+const StatCard = ({ label, value, icon, color, delay }) => (
+  <motion.div
+    initial={{ opacity: 0, scale: 0.95 }}
+    animate={{ opacity: 1, scale: 1 }}
+    transition={{ delay }}
+    className="ceramic-card p-6 flex items-center gap-5 relative overflow-hidden group hover:scale-[1.02] transition-all"
+  >
+    <div className={`p-4 rounded-2xl bg-gradient-to-br ${color} text-white shadow-glow group-hover:rotate-6 transition-transform`}>
+      <Icon name={icon} className="text-2xl" />
+    </div>
+    <div>
+      <span className="text-[var(--color-on-surface-variant)] text-[10px] font-label uppercase tracking-widest block opacity-50 mb-1">
+        {label}
+      </span>
+      <h3 className="text-3xl font-headline tracking-tighter text-[var(--color-on-surface)]">
+        {value}
+      </h3>
+    </div>
+    <div className="absolute -bottom-4 -right-4 text-9xl opacity-[0.03] rotate-12 group-hover:rotate-0 transition-transform duration-700 pointer-events-none">
+      <Icon name={icon} />
+    </div>
+  </motion.div>
+);
+
+const Results = () => {
+  const [completedElections, setCompletedElections] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [viewMode, setViewMode] = useState("table");
+  const [stats, setStats] = useState({ totalCompleted: 0, totalVotes: 0, averageParticipation: 0, thisMonth: 0 });
+  const [notices, setNotices] = useState([]);
+
+  const token = useSelector((state) => state.auth.token);
+  const navigate = useNavigate();
+
+  const addNotice = (message, type = "success") => {
+    const id = Date.now();
+    setNotices(prev => [...prev, { id, message, type }]);
+    setTimeout(() => setNotices(prev => prev.filter(n => n.id !== id)), 5000);
+  };
 
   const fetchCompletedElections = async () => {
     try {
-      setLoading(true)
-      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/election/completed`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      })
+      setLoading(true);
+      const host = import.meta.env.VITE_API_BASE_URL;
+      const response = await axios.get(`${host}/api/election/completed`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
 
-      const data = response.data?.completedElections || []
-      console.log(data)
-      // If no data from API, use mock data
-      const elections =
-        data.length > 0
-          ? data
-          : [
-              {
-                _id: "1",
-                title: "University Senate Election 2023",
-                description: "Annual university senate member selection",
-                endTime: "2023-12-15T18:00:00Z",
-                totalVotes: 2847,
-                totalEligibleVoters: 3200,
-                winner: {
-                  name: "Dr. Sarah Johnson",
-                  votes: 1205,
-                  percentage: 42.3,
-                },
-                candidates: [
-                  { name: "Dr. Sarah Johnson", votes: 1205, percentage: 42.3 },
-                  { name: "Prof. Michael Chen", votes: 892, percentage: 31.3 },
-                  { name: "Dr. Emily Rodriguez", votes: 750, percentage: 26.4 },
-                ],
-                category: "University Governance",
-                participationRate: 89.0,
-              },
-              {
-                _id: "2",
-                title: "Student Union President 2023",
-                description: "Election for student union president position",
-                endTime: "2023-11-25T20:00:00Z",
-                totalVotes: 1956,
-                totalEligibleVoters: 2500,
-                winner: {
-                  name: "Alex Thompson",
-                  votes: 892,
-                  percentage: 45.6,
-                },
-                candidates: [
-                  { name: "Alex Thompson", votes: 892, percentage: 45.6 },
-                  { name: "Maria Garcia", votes: 654, percentage: 33.4 },
-                  { name: "James Wilson", votes: 410, percentage: 21.0 },
-                ],
-                category: "Student Union",
-                participationRate: 78.2,
-              },
-              {
-                _id: "3",
-                title: "Faculty Representative Election",
-                description: "Selection of faculty representatives for academic board",
-                endTime: "2023-10-10T17:00:00Z",
-                totalVotes: 456,
-                totalEligibleVoters: 520,
-                winner: {
-                  name: "Prof. Michael Chen",
-                  votes: 178,
-                  percentage: 39.0,
-                },
-                candidates: [
-                  { name: "Prof. Michael Chen", votes: 178, percentage: 39.0 },
-                  { name: "Dr. Lisa Park", votes: 156, percentage: 34.2 },
-                  { name: "Prof. David Brown", votes: 122, percentage: 26.8 },
-                ],
-                category: "Faculty",
-                participationRate: 87.7,
-              },
-              {
-                _id: "4",
-                title: "Department Head Selection - CS",
-                description: "Computer Science department head selection",
-                endTime: "2023-09-20T16:00:00Z",
-                totalVotes: 234,
-                totalEligibleVoters: 280,
-                winner: {
-                  name: "Dr. Jennifer Lee",
-                  votes: 98,
-                  percentage: 41.9,
-                },
-                candidates: [
-                  { name: "Dr. Jennifer Lee", votes: 98, percentage: 41.9 },
-                  { name: "Prof. Robert Kim", votes: 87, percentage: 37.2 },
-                  { name: "Dr. Amanda White", votes: 49, percentage: 20.9 },
-                ],
-                category: "Department",
-                participationRate: 83.6,
-              },
-            ]
+      let data = response.data?.completedElections || [];
+      
+      // Preserving fallback mock data for demo/empty state
+      if (data.length === 0) {
+        data = [
+          {
+            _id: "1", id: "1",
+            title: "University Senate Election 2023",
+            category: "Governance",
+            endTime: "2023-12-15T18:00:00Z",
+            totalVotes: 2847,
+            totalEligibleVoters: 3200,
+            winner: { name: "Dr. Sarah Johnson", votes: 1205, percentage: 42.3 },
+            participationRate: 89.0,
+          },
+          {
+            _id: "2", id: "2",
+            title: "Student Union President 2023",
+            category: "Campus",
+            endTime: "2023-11-25T20:00:00Z",
+            totalVotes: 1956,
+            totalEligibleVoters: 2500,
+            winner: { name: "Alex Thompson", votes: 892, percentage: 45.6 },
+            participationRate: 78.2,
+          }
+        ];
+      }
 
-      setCompletedElections(elections)
+      setCompletedElections(data);
 
-      // Calculate statistics
-      const totalVotes = elections.reduce((sum, election) => sum + election.totalVotes, 0)
-      const avgParticipation =
-        elections.reduce((sum, election) => sum + election.participationRate, 0) / elections.length
-      const thisMonth = elections.filter((election) => {
-        const endDate = new Date(election.endTime)
-        const now = new Date()
-        return endDate.getMonth() === now.getMonth() && endDate.getFullYear() === now.getFullYear()
-      }).length
+      const totalVotes = data.reduce((sum, e) => sum + (e.totalVotes || 0), 0);
+      const avgPart = data.reduce((sum, e) => sum + (e.participationRate || 0), 0) / data.length || 0;
+      const thisMonthCount = data.filter((e) => {
+        const d = new Date(e.endTime);
+        const now = new Date();
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      }).length;
 
       setStats({
-        totalCompleted: elections.length,
-        totalVotes: totalVotes,
-        averageParticipation: avgParticipation.toFixed(1),
-        thisMonth: thisMonth,
-      })
+        totalCompleted: data.length,
+        totalVotes,
+        averageParticipation: avgPart.toFixed(1),
+        thisMonth: thisMonthCount,
+      });
 
-      setLoading(false)
+      setLoading(false);
     } catch (err) {
-      setError("Failed to fetch completed elections.")
-      console.error(err)
-      setLoading(false)
-      showSnackbar("Error loading election results", "error")
+      setError("Failed to extrapolate analytics.");
+      setLoading(false);
+      addNotice("Telemetry sync failed", "error");
     }
-  }
+  };
 
   useEffect(() => {
-    fetchCompletedElections()
-  }, [])
+    fetchCompletedElections();
+  }, []);
 
-  const showSnackbar = (message, severity) => {
-    setSnackbarMessage(message)
-    setSnackbarSeverity(severity)
-    setSnackbarOpen(true)
-  }
-
-  const handleCloseSnackbar = () => {
-    setSnackbarOpen(false)
-  }
-
-  const handleBackToDashboard = () => {
-    navigate("/admin/dashboard")
-  }
-
-  const handleRefresh = () => {
-    fetchCompletedElections()
-  }
-
-  const handleViewDetails = (electionId) => {
-    navigate(`/result/${electionId}`)
-  }
-
-  if (loading) {
-    return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        </div>
-
-        {/* Centered Loading Content */}
-        <Box className="relative z-10 min-h-screen flex items-center justify-center">
-          <Container maxWidth="sm">
-            <Box className="text-center">
-              <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full flex items-center justify-center animate-pulse shadow-2xl">
-                <TrophyIcon className="text-white text-4xl" />
-              </Box>
-              <Typography variant="h5" className="text-gray-700 mb-2">
-                Loading Election Results...
-              </Typography>
-              <CircularProgress size={40} sx={{ color: "#8b5cf6" }} />
-            </Box>
-          </Container>
-        </Box>
-      </Box>
-    )
-  }
-
-  if (error) {
-    return (
-      <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        </div>
-
-        {/* Centered Error Content */}
-        <Box className="relative z-10 min-h-screen flex items-center justify-center">
-          <Container maxWidth="sm">
-            <Paper
-              elevation={24}
-              sx={{
-                p: 6,
-                borderRadius: 4,
-                background: "rgba(255,255,255,0.95)",
-                backdropFilter: "blur(20px)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                textAlign: "center",
-              }}
-            >
-              <ErrorIcon sx={{ fontSize: 64, color: "#ef4444", mb: 3 }} />
-              <Typography variant="h5" className="text-gray-800 mb-3">
-                Error Loading Results
-              </Typography>
-              <Typography variant="body1" className="text-gray-600 mb-4">
-                {error}
-              </Typography>
-              <Box className="flex justify-center space-x-3">
-                <IconButton
-                  onClick={handleRefresh}
-                  sx={{
-                    background: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-                    color: "white",
-                    "&:hover": {
-                      background: "linear-gradient(135deg, #7c3aed, #6d28d9)",
-                      transform: "scale(1.1)",
-                    },
-                  }}
-                >
-                  <Refresh />
-                </IconButton>
-                <IconButton
-                  onClick={handleBackToDashboard}
-                  sx={{
-                    background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                    color: "white",
-                    "&:hover": {
-                      background: "linear-gradient(135deg, #2563eb, #7c3aed)",
-                      transform: "scale(1.1)",
-                    },
-                  }}
-                >
-                  <ArrowBack />
-                </IconButton>
-              </Box>
-            </Paper>
-          </Container>
-        </Box>
-      </Box>
-    )
-  }
+  if (loading) return (
+    <div className="min-h-screen bg-[var(--color-surface)] flex flex-col items-center justify-center p-8 relative">
+      <div className="noise-overlay" />
+      <motion.div animate={{ rotate: 360 }} transition={{ duration: 4, repeat: Infinity, ease: "linear" }} className="mb-6">
+        <Icon name="donut_large" className="text-5xl text-[var(--color-primary)] opacity-40" />
+      </motion.div>
+      <span className="text-xs font-label uppercase tracking-[0.4em] opacity-30">Generating Reports</span>
+    </div>
+  );
 
   return (
-    <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-400/10 to-pink-400/10 rounded-full blur-3xl animate-bounce"></div>
+    <div className="min-h-screen bg-[var(--color-surface)] relative overflow-hidden font-body text-[var(--color-on-surface)]">
+      <div className="noise-overlay pointer-events-none" />
+      <div className="radial-orb-tl opacity-50" />
+      <div className="radial-orb-br opacity-50" />
+      <div className="particle-field h-screen" />
+
+      {/* Notifications */}
+      <div className="fixed top-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 items-center pointer-events-none">
+        <AnimatePresence>
+          {notices.map(notice => (
+            <motion.div
+              key={notice.id}
+              initial={{ y: -20, opacity: 0, scale: 0.9 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className={`px-6 py-3 rounded-2xl glass shadow-2xl flex items-center gap-3 border ${notice.type === 'error' ? 'border-red-500/30' : 'border-purple-500/30'}`}
+            >
+              <Icon name={notice.type === 'error' ? 'warning' : 'insights'} className={notice.type === 'error' ? 'text-red-400' : 'text-purple-400'} />
+              <span className="font-medium tracking-tight">{notice.message}</span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
 
-      {/* Floating particles */}
-      <div className="absolute inset-0">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-2 h-2 bg-purple-400/30 rounded-full animate-ping"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 2}s`,
-              animationDuration: `${2 + Math.random() * 2}s`,
-            }}
-          ></div>
-        ))}
-      </div>
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10 flex flex-col min-h-screen">
+        {/* Header Section */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+          <div className="flex flex-col gap-2">
+            <button 
+              onClick={() => navigate("/admin/dashboard")}
+              className="flex items-center gap-2 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] hover:text-[var(--color-primary)] transition-colors group mb-2 w-fit"
+            >
+              <Icon name="arrow_back" className="text-sm group-hover:-translate-x-1 transition-transform" />
+              Retract to Nexus
+            </button>
+            <h1 className="text-5xl font-headline tracking-tighter">
+              Consensus <span className="text-purple-400 font-medium">Analytics</span>
+            </h1>
+            <p className="opacity-60 font-body">Deep telemetry and outcome extrapolation for concluded voting cycles.</p>
+          </div>
 
-      {/* Main Content */}
-      <Box className="relative z-10 min-h-screen flex flex-col">
-        <Container maxWidth="xl" sx={{ flex: 1, display: "flex", flexDirection: "column", py: 4 }}>
-          <Fade in timeout={1000}>
-            <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
-              {/* Header Section */}
-              <Box className="text-center mb-8">
-                <Box className="flex items-center justify-center mb-6">
-                  <IconButton
-                    onClick={handleBackToDashboard}
-                    sx={{
-                      mr: 3,
-                      background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                      color: "white",
-                      "&:hover": {
-                        background: "linear-gradient(135deg, #2563eb, #7c3aed)",
-                        transform: "scale(1.1)",
-                      },
-                      transition: "all 0.3s ease",
-                    }}
+          <div className="flex items-center gap-3">
+             <div className="flex bg-[var(--color-surface-container-low)] p-1 rounded-2xl ceramic-card">
+              <button 
+                onClick={() => setViewMode("table")}
+                className={`p-2 rounded-xl transition-all duration-300 flex items-center gap-2 px-4 shadow-none border-none ${viewMode === 'table' ? 'bg-white/10 shadow-glow text-purple-400' : 'text-[var(--color-on-surface-variant)] opacity-50 hover:bg-white/5'}`}
+              >
+                <Icon name="analytics" className="text-xl" />
+                <span className="text-xs font-label uppercase tracking-widest font-bold">Tele-View</span>
+              </button>
+              <button 
+                onClick={() => setViewMode("cards")}
+                className={`p-2 rounded-xl transition-all duration-300 flex items-center gap-2 px-4 shadow-none border-none ${viewMode === 'cards' ? 'bg-white/10 shadow-glow text-purple-400' : 'text-[var(--color-on-surface-variant)] opacity-50 hover:bg-white/5'}`}
+              >
+                <Icon name="grid_view" className="text-xl" />
+                <span className="text-xs font-label uppercase tracking-widest font-bold">Matrix</span>
+              </button>
+            </div>
+            <Button onClick={fetchCompletedElections} variant="secondary" icon="refresh" className="p-3">Recalculate</Button>
+          </div>
+        </div>
+
+        {/* Analytics Yield */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <StatCard label="Concluded Cycles" value={stats.totalCompleted} icon="history" color="from-purple-500 to-indigo-600" delay={0.1} />
+          <StatCard label="Vote Throughput" value={stats.totalVotes.toLocaleString()} icon="leaderboard" color="from-blue-500 to-indigo-600" delay={0.2} />
+          <StatCard label="Participation Yield" value={`${stats.averageParticipation}%`} icon="equalizer" color="from-emerald-400 to-teal-500" delay={0.3} />
+          <StatCard label="Monthly Conclusions" value={stats.thisMonth} icon="calendar_month" color="from-amber-400 to-orange-500" delay={0.4} />
+        </div>
+
+        {/* Main Roster */}
+        <div className="flex-1 flex flex-col h-full">
+          <AnimatePresence mode="wait">
+            {completedElections.length === 0 ? (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                className="ceramic-card flex flex-col items-center justify-center p-20 text-center flex-1"
+              >
+                <div className="w-24 h-24 rounded-full bg-white/5 flex items-center justify-center mb-6 opacity-30">
+                  <Icon name="data_alert" className="text-6xl" />
+                </div>
+                <h3 className="text-2xl font-headline mb-4 opacity-40 uppercase tracking-tighter">No Concluded Nodes</h3>
+                <p className="max-w-xs mx-auto text-[var(--color-on-surface-variant)] opacity-30 font-body italic">
+                  All active consensus threads are currently in-flight. Concluded reports will emerge here.
+                </p>
+              </motion.div>
+            ) : viewMode === "table" ? (
+              <motion.div
+                key="table" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
+                className="ceramic-card overflow-hidden"
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr className="bg-white/5 text-left border-b border-white/5">
+                        <th className="px-8 py-5 text-[10px] font-label uppercase tracking-[0.2em] opacity-40">Cycle Identifier</th>
+                        <th className="px-8 py-5 text-[10px] font-label uppercase tracking-[0.2em] opacity-40">Conclusion Epoch</th>
+                        <th className="px-8 py-5 text-[10px] font-label uppercase tracking-[0.2em] opacity-40">Authorized Victor</th>
+                        <th className="px-8 py-5 text-[10px] font-label uppercase tracking-[0.2em] opacity-40">Consensus Volume</th>
+                        <th className="px-8 py-5 text-[10px] font-label uppercase tracking-[0.2em] opacity-40 text-right">Yield</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 font-body">
+                      {completedElections.map((election, idx) => (
+                        <motion.tr 
+                          key={election._id}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: idx * 0.05 }}
+                          className="group hover:bg-white/5 transition-colors cursor-pointer"
+                          onClick={() => handleViewDetails(election._id || election.id)}
+                        >
+                          <td className="px-8 py-6">
+                            <div className="flex items-center gap-4">
+                              <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center shadow-glow-sm">
+                                <Icon name="verified" className="text-xl" />
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="font-semibold text-lg tracking-tight group-hover:text-purple-400 transition-colors">{election.title}</span>
+                                <span className="text-[10px] font-label uppercase tracking-widest opacity-30">{election.category}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-8 py-6">
+                            <div className="flex flex-col opacity-60">
+                              <span className="text-sm font-medium">{new Date(election.endTime).toLocaleDateString()}</span>
+                              <span className="text-[10px] font-mono lowercase">{new Date(election.endTime).toLocaleTimeString()}</span>
+                            </div>
+                          </td>
+                          <td className="px-8 py-6">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 border border-amber-500/20 shadow-[0_0_10px_rgba(245,158,11,0.2)]">
+                                <Icon name="trophy" className="text-sm" />
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="text-sm font-bold uppercase tracking-tight">{election.winner?.name}</span>
+                                <span className="text-[10px] opacity-40">{election.winner?.percentage}% Consensus</span>
+                                <div className="w-24 h-1 bg-white/5 rounded-full mt-1 overflow-hidden">
+                                  <div className="h-full bg-emerald-400 shadow-glow" style={{ width: `${election.winner?.percentage}%` }} />
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-8 py-6">
+                             <div className="flex flex-col">
+                                <span className="text-sm font-bold">{election.totalVotes?.toLocaleString()}</span>
+                                <span className="text-[10px] opacity-30 uppercase tracking-widest font-label">Total Shards</span>
+                             </div>
+                          </td>
+                          <td className="px-8 py-6 text-right">
+                             <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-label uppercase tracking-widest font-bold ${
+                               election.participationRate > 80 ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 
+                               election.participationRate > 60 ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' : 
+                               'bg-rose-500/10 border-rose-500/20 text-rose-400'
+                             }`}>
+                               <Icon name="trending_up" className="text-xs" />
+                               {election.participationRate}% Yield
+                             </div>
+                          </td>
+                        </motion.tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="cards" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 font-body"
+              >
+                {completedElections.map((election, idx) => (
+                  <motion.div
+                    key={election._id}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: idx * 0.05 }}
+                    className="ceramic-card group p-6 hover:scale-[1.02] transition-transform flex flex-col gap-6 relative cursor-pointer"
+                    onClick={() => handleViewDetails(election._id || election.id)}
                   >
-                    <ArrowBack />
-                  </IconButton>
-                  <Box>
-                    <Typography
-                      variant="h3"
-                      className="font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2"
-                    >
-                      Election Results
-                    </Typography>
-                    <Typography variant="h6" className="text-gray-600">
-                      View completed election results and analytics
-                    </Typography>
-                  </Box>
-                </Box>
+                    <div className="flex justify-between items-start">
+                      <div className="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 shadow-glow-sm">
+                        <Icon name="verified" className="text-2xl" />
+                      </div>
+                      <div className="flex flex-col items-end">
+                        <span className="text-[10px] font-label uppercase tracking-widest opacity-30">Concluded</span>
+                        <span className="text-xs font-mono opacity-50">{new Date(election.endTime).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h3 className="text-2xl font-headline tracking-tighter group-hover:text-purple-400 transition-colors uppercase leading-tight">
+                        {election.title}
+                      </h3>
+                      <p className="text-[10px] font-label uppercase tracking-widest opacity-40 mt-1">{election.category}</p>
+                    </div>
 
-                {/* Action Buttons */}
-                <Box className="flex items-center justify-center space-x-3 mb-8">
-                  <Tooltip title="Refresh">
-                    <IconButton
-                      onClick={handleRefresh}
-                      sx={{
-                        backgroundColor: "rgba(139, 92, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(139, 92, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <Refresh className="text-purple-600" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Filter">
-                    <IconButton
-                      sx={{
-                        backgroundColor: "rgba(139, 92, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(139, 92, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <FilterList className="text-purple-600" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Search">
-                    <IconButton
-                      sx={{
-                        backgroundColor: "rgba(139, 92, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(139, 92, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <Search className="text-purple-600" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title={viewMode === "table" ? "Card View" : "Table View"}>
-                    <IconButton
-                      onClick={() => setViewMode(viewMode === "table" ? "cards" : "table")}
-                      sx={{
-                        backgroundColor: "rgba(139, 92, 246, 0.1)",
-                        "&:hover": {
-                          backgroundColor: "rgba(139, 92, 246, 0.2)",
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      {viewMode === "table" ? (
-                        <GridView className="text-purple-600" />
-                      ) : (
-                        <ViewList className="text-purple-600" />
-                      )}
-                    </IconButton>
-                  </Tooltip>
-                </Box>
-              </Box>
+                    <div className="bg-white/5 rounded-2xl p-4 border border-white/5">
+                      <div className="flex items-center gap-3 mb-3">
+                         <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 border border-amber-500/20 shadow-glow-sm">
+                           <Icon name="stars" className="text-sm" />
+                         </div>
+                         <div className="flex flex-col">
+                           <span className="text-xs font-label uppercase tracking-widest opacity-30">Authorized Victor</span>
+                           <span className="text-sm font-bold">{election.winner?.name}</span>
+                         </div>
+                      </div>
+                      <div className="flex justify-between items-end">
+                        <span className="text-3xl font-headline tracking-tighter text-emerald-400">{election.winner?.percentage}%</span>
+                        <span className="text-[10px] font-label uppercase tracking-widest opacity-20">{election.totalVotes?.toLocaleString()} Total Votes</span>
+                      </div>
+                    </div>
 
-              {/* Statistics Cards */}
-              <Box className="flex justify-center mb-8">
-                <Box sx={{ maxWidth: 1200, width: "100%" }}>
-                  <Grid container spacing={3} justifyContent="center">
-                    {[
-                      {
-                        label: "Completed Elections",
-                        value: stats.totalCompleted,
-                        icon: <CheckCircle />,
-                        gradient: "linear-gradient(135deg, #10b981, #059669)",
-                        bgIcon: <TrophyIcon />,
-                        subtitle: "Successfully concluded",
-                      },
-                      {
-                        label: "Total Votes Cast",
-                        value: stats.totalVotes.toLocaleString(),
-                        icon: <HowToVote />,
-                        gradient: "linear-gradient(135deg, #3b82f6, #2563eb)",
-                        bgIcon: <Poll />,
-                        subtitle: "Across all elections",
-                      },
-                      {
-                        label: "Avg Participation",
-                        value: `${stats.averageParticipation}%`,
-                        icon: <BarChart />,
-                        gradient: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-                        bgIcon: <Assessment />,
-                        subtitle: "Voter turnout rate",
-                      },
-                      {
-                        label: "This Month",
-                        value: stats.thisMonth,
-                        icon: <CalendarToday />,
-                        gradient: "linear-gradient(135deg, #f59e0b, #d97706)",
-                        bgIcon: <Timeline />,
-                        subtitle: "Recent completions",
-                      },
-                    ].map((stat, index) => (
-                      <Grid item xs={12} sm={6} md={3} key={index}>
-                        <Grow in timeout={400 + index * 200}>
-                          <Paper
-                            elevation={3}
-                            sx={{
-                              borderRadius: 4,
-                              background: "rgba(255,255,255,0.95)",
-                              backdropFilter: "blur(20px)",
-                              border: "1px solid rgba(255,255,255,0.2)",
-                              overflow: "hidden",
-                              position: "relative",
-                              maxWidth: 280,
-                              minWidth: 280,
-                              transition: "all 0.3s ease",
-                              "&:hover": {
-                                transform: "translateY(-8px) scale(1.02)",
-                                boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
-                              },
-                            }}
-                          >
-                            {/* Background Pattern */}
-                            <Box
-                              sx={{
-                                position: "absolute",
-                                top: 0,
-                                right: 0,
-                                width: "100px",
-                                height: "100px",
-                                background: stat.gradient,
-                                borderRadius: "0 0 0 100px",
-                                opacity: 0.1,
-                              }}
-                            />
+                    <div className="flex justify-between items-center pt-2">
+                       <div className="flex items-center gap-1.5 opacity-40">
+                         <Icon name="query_stats" className="text-sm" />
+                         <span className="text-[10px] font-label uppercase tracking-widest font-bold">Participation {election.participationRate}%</span>
+                       </div>
+                       <Icon name="arrow_forward_ios" className="text-xs opacity-20 group-hover:translate-x-1 group-hover:opacity-100 transition-all text-purple-400" />
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
-                            {/* Background Icon */}
-                            <Box
-                              sx={{
-                                position: "absolute",
-                                top: 16,
-                                right: 16,
-                                opacity: 0.1,
-                                fontSize: "4rem",
-                                background: stat.gradient,
-                                WebkitBackgroundClip: "text",
-                                WebkitTextFillColor: "transparent",
-                              }}
-                            >
-                              {stat.bgIcon}
-                            </Box>
+        {/* Footer info */}
+        <div className="mt-16 opacity-30 text-center flex flex-col items-center gap-2">
+           <p className="text-[9px] font-label uppercase tracking-[0.6em] italic">Data persistence layer 99.9% uptime · Consensus extrapolated v4.0</p>
+        </div>
+      </div>
+    </div>
+  );
+};
 
-                            {/* Content */}
-                            <CardContent
-                              sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 2,
-                                p: 3,
-                                position: "relative",
-                                zIndex: 1,
-                              }}
-                            >
-                              <Box
-                                sx={{
-                                  width: 48,
-                                  height: 48,
-                                  borderRadius: 2,
-                                  background: stat.gradient,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  color: "white",
-                                  boxShadow: "0 6px 20px rgba(0,0,0,0.1)",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {stat.icon}
-                              </Box>
-
-                              <Box>
-                                <Typography variant="h5" className="font-bold text-gray-800 leading-snug">
-                                  {stat.value}
-                                </Typography>
-                                <Typography variant="subtitle1" className="font-medium text-gray-700">
-                                  {stat.label}
-                                </Typography>
-                                <Typography variant="caption" className="text-gray-500">
-                                  {stat.subtitle}
-                                </Typography>
-                              </Box>
-                            </CardContent>
-                          </Paper>
-                        </Grow>
-                      </Grid>
-                    ))}
-                  </Grid>
-                </Box>
-              </Box>
-
-              {/* Content Area */}
-              <Box className="flex justify-center flex-1">
-                <Box sx={{ maxWidth: 1400, width: "100%" }}>
-                  {completedElections.length === 0 ? (
-                    <Fade in timeout={800}>
-                      <Box className="flex justify-center">
-                        <Paper
-                          elevation={24}
-                          sx={{
-                            borderRadius: 4,
-                            background: "rgba(255,255,255,0.95)",
-                            backdropFilter: "blur(20px)",
-                            border: "1px solid rgba(255,255,255,0.2)",
-                            p: 8,
-                            textAlign: "center",
-                            maxWidth: 600,
-                            width: "100%",
-                          }}
-                        >
-                          <Box className="w-24 h-24 mx-auto mb-6 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full flex items-center justify-center">
-                            <TrophyIcon className="text-gray-400 text-4xl" />
-                          </Box>
-                          <Typography variant="h5" className="text-gray-600 mb-3">
-                            No Completed Elections
-                          </Typography>
-                          <Typography variant="body1" className="text-gray-500">
-                            No elections have been completed yet. Results will appear here once elections are finished.
-                          </Typography>
-                        </Paper>
-                      </Box>
-                    </Fade>
-                  ) : viewMode === "table" ? (
-                    <Fade in timeout={800}>
-                      <Paper
-                        elevation={24}
-                        sx={{
-                          borderRadius: 4,
-                          background: "rgba(255,255,255,0.95)",
-                          backdropFilter: "blur(20px)",
-                          border: "1px solid rgba(255,255,255,0.2)",
-                          overflow: "hidden",
-                        }}
-                      >
-                        {/* Table Header */}
-                        <Box
-                          sx={{
-                            background: "linear-gradient(135deg, #10b981, #059669)",
-                            p: 4,
-                            position: "relative",
-                            textAlign: "center",
-                          }}
-                        >
-                          <Box className="flex items-center justify-center space-x-4">
-                            <Box className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                              <TrophyIcon className="text-white" />
-                            </Box>
-                            <Box>
-                              <Typography variant="h5" className="font-bold text-white mb-1">
-                                Election Results
-                              </Typography>
-                              <Typography variant="body2" className="text-green-100">
-                                {completedElections.length} completed election
-                                {completedElections.length !== 1 ? "s" : ""}
-                              </Typography>
-                            </Box>
-                          </Box>
-
-                          {/* Decorative elements */}
-                          <Box className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></Box>
-                          <Box className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></Box>
-                        </Box>
-
-                        {/* Table */}
-                        <Box sx={{ p: 4 }}>
-                          <TableContainer>
-                            <Table
-                              sx={{
-                                "& .MuiTableHead-root": {
-                                  "& .MuiTableCell-root": {
-                                    background: "linear-gradient(135deg, #f8fafc, #e2e8f0)",
-                                    fontWeight: 700,
-                                    fontSize: "1rem",
-                                    color: "#374151",
-                                    borderBottom: "2px solid #e5e7eb",
-                                    textAlign: "center",
-                                  },
-                                },
-                                "& .MuiTableBody-root": {
-                                  "& .MuiTableRow-root": {
-                                    transition: "all 0.3s ease",
-                                    "&:hover": {
-                                      backgroundColor: "rgba(16, 185, 129, 0.05)",
-                                      transform: "scale(1.01)",
-                                    },
-                                  },
-                                  "& .MuiTableCell-root": {
-                                    borderBottom: "1px solid #f3f4f6",
-                                    py: 3,
-                                    textAlign: "center",
-                                    fontSize: "0.95rem",
-                                  },
-                                },
-                              }}
-                            >
-                              <TableHead>
-                                <TableRow>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <Event className="text-purple-600" />
-                                      <span>Election Name</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <AccessTime className="text-orange-600" />
-                                      <span>End Time</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <TrophyIcon className="text-yellow-600" />
-                                      <span>Winner</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <HowToVote className="text-blue-600" />
-                                      <span>Total Votes</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>
-                                    <Box className="flex items-center justify-center space-x-2">
-                                      <BarChart className="text-green-600" />
-                                      <span>Participation</span>
-                                    </Box>
-                                  </TableCell>
-                                  <TableCell>Actions</TableCell>
-                                </TableRow>
-                              </TableHead>
-                              <TableBody>
-                                {completedElections.map((election, index) => (
-                                  <Grow in timeout={600 + index * 200} key={election._id}>
-                                    <TableRow>
-                                      <TableCell>
-                                        <Box className="flex items-center justify-center space-x-3">
-                                          <Avatar
-                                            sx={{
-                                              width: 40,
-                                              height: 40,
-                                              background: "linear-gradient(135deg, #10b981, #059669)",
-                                            }}
-                                          >
-                                            <TrophyIcon />
-                                          </Avatar>
-                                          <Box className="text-left">
-                                            <Typography variant="body1" className="font-semibold text-gray-800">
-                                              {election.title}
-                                            </Typography>
-                                            <Typography variant="caption" className="text-gray-500">
-                                              {election.category}
-                                            </Typography>
-                                          </Box>
-                                        </Box>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Typography variant="body2" className="text-gray-700">
-                                          {new Date(election.endTime).toLocaleDateString()}
-                                        </Typography>
-                                        <Typography variant="caption" className="text-gray-500">
-                                          {new Date(election.endTime).toLocaleTimeString()}
-                                        </Typography>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Box className="flex items-center justify-center space-x-2">
-                                          <Avatar
-                                            sx={{
-                                              width: 32,
-                                              height: 32,
-                                              background: "linear-gradient(135deg, #f59e0b, #d97706)",
-                                              fontSize: "0.8rem",
-                                            }}
-                                          >
-                                            <PersonOutline />
-                                          </Avatar>
-                                          <Box className="text-left">
-                                            <Typography variant="body2" className="font-semibold text-gray-800">
-                                              {election.winner.name}
-                                            </Typography>
-                                            <Typography variant="caption" className="text-gray-500">
-                                              {election.winner.percentage}% ({election.winner.votes} votes)
-                                            </Typography>
-                                          </Box>
-                                        </Box>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Typography variant="body1" className="font-semibold text-gray-800">
-                                          {election.totalVotes.toLocaleString()}
-                                        </Typography>
-                                        <Typography variant="caption" className="text-gray-500">
-                                          of {election.totalEligibleVoters?.toLocaleString() || "N/A"} eligible
-                                        </Typography>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Chip
-                                          label={`${election.participationRate}%`}
-                                          color={
-                                            election.participationRate > 80
-                                              ? "success"
-                                              : election.participationRate > 60
-                                                ? "warning"
-                                                : "error"
-                                          }
-                                          sx={{ fontWeight: 600 }}
-                                        />
-                                      </TableCell>
-                                      <TableCell>
-                                        <Tooltip title="View Details">
-                                          <IconButton
-                                            onClick={() => handleViewDetails(election.id)}
-                                            sx={{
-                                              backgroundColor: "rgba(59, 130, 246, 0.1)",
-                                              "&:hover": {
-                                                backgroundColor: "rgba(59, 130, 246, 0.2)",
-                                                transform: "scale(1.1)",
-                                              },
-                                            }}
-                                          >
-                                            <Visibility className="text-blue-600" />
-                                          </IconButton>
-                                        </Tooltip>
-                                      </TableCell>
-                                    </TableRow>
-                                  </Grow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </TableContainer>
-                        </Box>
-                      </Paper>
-                    </Fade>
-                  ) : (
-                    <Fade in timeout={800}>
-                      <Grid container spacing={4}>
-                        {completedElections.map((election, index) => (
-                          <Grid item xs={12} sm={6} lg={4} key={election._id}>
-                            <Grow in timeout={600 + index * 200}>
-                              <Card
-                                elevation={24}
-                                sx={{
-                                  borderRadius: 4,
-                                  background: "rgba(255,255,255,0.95)",
-                                  backdropFilter: "blur(20px)",
-                                  border: "1px solid rgba(255,255,255,0.2)",
-                                  overflow: "hidden",
-                                  transition: "all 0.3s ease",
-                                  "&:hover": {
-                                    transform: "translateY(-8px) scale(1.02)",
-                                    boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
-                                  },
-                                }}
-                              >
-                                {/* Card Header */}
-                                <Box
-                                  sx={{
-                                    background: "linear-gradient(135deg, #10b981, #059669)",
-                                    p: 3,
-                                    position: "relative",
-                                  }}
-                                >
-                                  <Box className="flex items-center justify-between">
-                                    <Box className="flex items-center space-x-3">
-                                      <Avatar
-                                        sx={{
-                                          width: 48,
-                                          height: 48,
-                                          background: "rgba(255,255,255,0.2)",
-                                          backdropFilter: "blur(10px)",
-                                        }}
-                                      >
-                                        <TrophyIcon className="text-white" />
-                                      </Avatar>
-                                      <Box>
-                                        <Typography variant="h6" className="font-bold text-white">
-                                          {election.title}
-                                        </Typography>
-                                        <Typography variant="body2" className="text-green-100">
-                                          {election.category}
-                                        </Typography>
-                                      </Box>
-                                    </Box>
-                                    <Chip
-                                      icon={<CheckCircle />}
-                                      label="Completed"
-                                      sx={{
-                                        backgroundColor: "rgba(255,255,255,0.2)",
-                                        color: "white",
-                                        fontWeight: 600,
-                                      }}
-                                    />
-                                  </Box>
-
-                                  {/* Decorative elements */}
-                                  <Box className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></Box>
-                                </Box>
-
-                                <CardContent sx={{ p: 4 }}>
-                                  {/* Election Details */}
-                                  <Box className="space-y-4">
-                                    <Box className="flex items-center space-x-3">
-                                      <Box className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                        <AccessTime className="text-orange-600" />
-                                      </Box>
-                                      <Box>
-                                        <Typography variant="body2" className="text-gray-500">
-                                          Ended
-                                        </Typography>
-                                        <Typography variant="body1" className="font-semibold text-gray-800">
-                                          {new Date(election.endTime).toLocaleDateString()}
-                                        </Typography>
-                                      </Box>
-                                    </Box>
-
-                                    <Box className="flex items-center space-x-3">
-                                      <Box className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
-                                        <TrophyIcon className="text-yellow-600" />
-                                      </Box>
-                                      <Box>
-                                        <Typography variant="body2" className="text-gray-500">
-                                          Winner
-                                        </Typography>
-                                        <Typography variant="body1" className="font-semibold text-gray-800">
-                                          {election.winner.name}
-                                        </Typography>
-                                        <Typography variant="caption" className="text-gray-500">
-                                          {election.winner.percentage}% ({election.winner.votes} votes)
-                                        </Typography>
-                                      </Box>
-                                    </Box>
-
-                                    <Box className="flex items-center space-x-3">
-                                      <Box className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                        <HowToVote className="text-blue-600" />
-                                      </Box>
-                                      <Box>
-                                        <Typography variant="body2" className="text-gray-500">
-                                          Total Votes
-                                        </Typography>
-                                        <Typography variant="body1" className="font-semibold text-gray-800">
-                                          {election.totalVotes.toLocaleString()}
-                                        </Typography>
-                                        <Typography variant="caption" className="text-gray-500">
-                                          {election.participationRate}% participation
-                                        </Typography>
-                                      </Box>
-                                    </Box>
-                                  </Box>
-
-                                  {/* Action Button */}
-                                  <Box className="mt-6 text-center">
-                                    <Button
-                                      onClick={() => handleViewDetails(election._id)}
-                                      variant="contained"
-                                      startIcon={<Visibility />}
-                                      sx={{
-                                        px: 4,
-                                        py: 1.5,
-                                        borderRadius: 3,
-                                        background: "linear-gradient(135deg, #3b82f6, #2563eb)",
-                                        fontWeight: 600,
-                                        textTransform: "none",
-                                        "&:hover": {
-                                          background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
-                                          transform: "translateY(-2px)",
-                                          boxShadow: "0 8px 25px rgba(59, 130, 246, 0.3)",
-                                        },
-                                      }}
-                                    >
-                                      View Details
-                                    </Button>
-                                  </Box>
-                                </CardContent>
-                              </Card>
-                            </Grow>
-                          </Grid>
-                        ))}
-                      </Grid>
-                    </Fade>
-                  )}
-                </Box>
-              </Box>
-            </Box>
-          </Fade>
-        </Container>
-      </Box>
-
-      {/* Snackbar for notifications */}
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={4000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbarSeverity}
-          variant="filled"
-          sx={{
-            borderRadius: 3,
-            fontWeight: 500,
-          }}
-        >
-          {snackbarMessage}
-        </Alert>
-      </Snackbar>
-    </Box>
-  )
-}
-
-export default AdminElectionResults
+export default Results;

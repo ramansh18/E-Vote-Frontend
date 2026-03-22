@@ -1,3 +1,171 @@
 @import "tailwindcss";
 
+@theme {
+  /* Stitch Colors */
+  --color-surface-container-low: #1a1c1e;
+  --color-on-primary-fixed: #00201c;
+  --color-inverse-surface: #e2e2e5;
+  --color-secondary: #ffaeda;
+  --color-on-background: #e2e2e5;
+  --color-inverse-primary: #006b5f;
+  --color-primary: #7ff1de;
+  --color-on-tertiary-container: #634c00;
+  --color-error-container: #93000a;
+  --color-on-tertiary-fixed-variant: #594400;
+  --color-primary-fixed: #84f6e3;
+  --color-primary-container: #61d4c2;
+  --color-on-error-container: #ffdad6;
+  --color-outline-variant: #3d4946;
+  --color-background: #0f1113;
+  --color-surface-variant: #333537;
+  --color-on-error: #690005;
+  --color-inverse-on-surface: #2f3133;
+  --color-on-primary-fixed-variant: #005047;
+  --color-error: #ffb4ab;
+  --color-on-primary-container: #005a50;
+  --color-on-secondary: #610047;
+  --color-tertiary-container: #efba00;
+  --color-on-tertiary: #3e2e00;
+  --color-on-secondary-container: #ffcae4;
+  --color-surface-dim: #121416;
+  --color-tertiary: #ffd97b;
+  --color-surface-tint: #67d9c7;
+  --color-surface-bright: #37393b;
+  --color-secondary-fixed-dim: #ffaeda;
+  --color-on-surface-variant: #bcc9c5;
+  --color-primary-fixed-dim: #67d9c7;
+  --color-surface-container-high: #282a2c;
+  --color-outline: #869390;
+  --color-on-primary: #003731;
+  --color-tertiary-fixed-dim: #f5bf00;
+  --color-surface: #121416;
+  --color-secondary-fixed: #ffd8ea;
+  --color-secondary-container: #b20286;
+  --color-on-secondary-fixed-variant: #890066;
+  --color-surface-container: #1e2022;
+  --color-tertiary-fixed: #ffdf94;
+  --color-on-tertiary-fixed: #251a00;
+  --color-on-surface: #e2e2e5;
+  --color-surface-container-lowest: #0c0e10;
+  --color-surface-container-highest: #333537;
+  --color-on-secondary-fixed: #3c002b;
 
+  /* Stitch Fonts */
+  --font-headline: "Spline Sans", sans-serif;
+  --font-body: "Spline Sans", sans-serif;
+  --font-label: "Space Grotesk", monospace;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-on-surface);
+  overflow-x: hidden;
+  font-family: var(--font-body);
+}
+
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  background: url(https://www.transparenttextures.com/patterns/asfalt-dark.png);
+  opacity: 0.02;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.radial-orb-tl {
+  position: fixed;
+  top: -20%;
+  left: -10%;
+  width: 80%;
+  height: 80%;
+  background: radial-gradient(circle, rgba(127, 241, 222, 0.12) 0%, rgba(15, 17, 19, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.radial-orb-br {
+  position: fixed;
+  bottom: -20%;
+  right: -10%;
+  width: 80%;
+  height: 80%;
+  background: radial-gradient(circle, rgba(255, 174, 218, 0.08) 0%, rgba(15, 17, 19, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.particle-field {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.particle {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  opacity: 0.3;
+  animation: float-particle linear infinite;
+}
+
+@keyframes float-particle {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  20% { opacity: 0.4; }
+  80% { opacity: 0.4; }
+  100% { transform: translateY(-100px) translateX(20px); opacity: 0; }
+}
+
+.polished-resin {
+  background: linear-gradient(135deg, #7ff1de 0%, #61d4c2 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.polished-resin::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  width: 12px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+.ceramic-card {
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  background: rgba(30, 32, 34, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ground-shadow {
+  filter: blur(24px);
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+}
+
+.glass-pill {
+  backdrop-filter: blur(32px);
+  background: rgba(51, 53, 55, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.text-gradient {
+  background: linear-gradient(45deg, #7ff1de, #ffaeda);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin 30s linear infinite;
+}
