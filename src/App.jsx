@@ -38,7 +38,7 @@ import ContactUs from "./components/ContactUs";
 import VotingGuide from "./components/VotingGuide";
 import Error404 from "./pages/Error404";
 import ScrollToTop from "./components/scrollToTop";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 
 
@@ -46,7 +46,9 @@ import { useNavigate } from "react-router-dom";
 function App() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { isLoggedIn, isAdmin, loading,token } = useSelector((state) => state.auth);
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   // Sync auth state on app load
   useEffect(() => {
@@ -101,7 +103,7 @@ function App() {
     <>
     <ScrollToTop />
     
-      <Header />
+      {!isAdminRoute && <Header />}
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
@@ -255,7 +257,7 @@ function App() {
           }
         />
       </Routes>
-      <Footer />
+      {!isAdminRoute && <Footer />}
     </>
     
   );

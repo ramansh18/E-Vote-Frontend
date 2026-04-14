@@ -1,988 +1,221 @@
-"use client"
-
-import { useState, useEffect } from "react"
-import {
-  Typography,
-  Button,
-  Box,
-  Container,
-  Grid,
-  Fade,
-  Grow,
-  Card,
-  CardContent,
-  Chip,
-  useTheme,
-  useMediaQuery,
-  Divider,
-} from "@mui/material"
-import {
-  Security,
-  Verified,
-  Devices,
-  AdminPanelSettings,
-  TrendingUp,
-  Accessibility,
-  Lightbulb,
-  Groups,
-  Shield,
-  Visibility,
-  Lock,
-  CloudDone,
-  Timeline,
-  HowToVote,
-  Public,
-  Rocket,
-  EmojiEvents,
-  Handshake,
-  ArrowForward,
-  Speed,
-  Analytics,
-  AutoAwesome,
-  Fingerprint,
-  Language,
-  TrendingDown,
-  AccountBalance,
-} from "@mui/icons-material"
-import { useNavigate } from "react-router-dom"
+import React from "react";
+import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import Icon from "./Icon";
 
 const About = () => {
-  const navigate = useNavigate()
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"))
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    setVisible(true)
-  }, [])
+  const navigate = useNavigate();
 
   const keyFeatures = [
     {
-      icon: <Security />,
+      icon: "security",
       title: "Military-Grade Security",
       description: "End-to-end encryption with quantum-resistant algorithms protecting every vote and voter identity.",
-      gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
       stats: "256-bit AES",
       category: "Security",
     },
     {
-      icon: <Shield />,
+      icon: "shield",
       title: "Blockchain Immutability",
       description: "Distributed ledger technology ensures votes cannot be altered, deleted, or manipulated.",
-      gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
       stats: "100% Tamper-proof",
       category: "Technology",
     },
     {
-      icon: <Verified />,
+      icon: "verified",
       title: "Smart Authentication",
       description: "Multi-factor authentication with biometric verification and role-based access control.",
-      gradient: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
       stats: "99.9% Accuracy",
       category: "Identity",
     },
-    {
-      icon: <Timeline />,
-      title: "Real-Time Analytics",
-      description: "Live voting progress, instant notifications, and comprehensive election monitoring dashboards.",
-      gradient: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
-      stats: "Live Updates",
-      category: "Analytics",
-    },
-    {
-      icon: <Devices />,
-      title: "Universal Access",
-      description: "Responsive design optimized for all devices with offline capability and accessibility features.",
-      gradient: "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
-      stats: "All Platforms",
-      category: "Accessibility",
-    },
-    {
-      icon: <AdminPanelSettings />,
-      title: "Enterprise Management",
-      description: "Comprehensive admin suite for election setup, candidate management, and automated reporting.",
-      gradient: "linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)",
-      stats: "Full Control",
-      category: "Management",
-    },
-  ]
-
-  const values = [
-    {
-      icon: <Accessibility />,
-      title: "Universal Access",
-      description:
-        "Democracy should be accessible to everyone, regardless of location, ability, or technical expertise.",
-      color: "#10b981",
-      metric: "100%",
-      label: "Inclusive",
-    },
-    {
-      icon: <Visibility />,
-      title: "Complete Transparency",
-      description: "Open, verifiable processes that build trust and confidence in democratic participation.",
-      color: "#3b82f6",
-      metric: "24/7",
-      label: "Transparent",
-    },
-    {
-      icon: <Lightbulb />,
-      title: "Continuous Innovation",
-      description: "Leveraging cutting-edge technology to modernize and improve democratic processes.",
-      color: "#8b5cf6",
-      metric: "AI-Powered",
-      label: "Innovation",
-    },
-    {
-      icon: <Groups />,
-      title: "Community-Driven",
-      description: "Built by the community, for the community, with continuous feedback and improvement.",
-      color: "#f59e0b",
-      metric: "Global",
-      label: "Community",
-    },
-  ]
-
-  const securityFeatures = [
-    {
-      icon: <Fingerprint />,
-      label: "Biometric Verification",
-      description: "Advanced fingerprint and facial recognition",
-    },
-    { icon: <Lock />, label: "Zero-Knowledge Proofs", description: "Vote without revealing voter identity" },
-    { icon: <CloudDone />, label: "Distributed Storage", description: "Decentralized data across multiple nodes" },
-    { icon: <Verified />, label: "Audit Trails", description: "Complete transparency with verifiable records" },
-    { icon: <Speed />, label: "Real-time Monitoring", description: "Instant threat detection and response" },
-    { icon: <Public />, label: "Open Source", description: "Transparent code for community verification" },
-  ]
-
-  const benefits = [
-    { icon: <TrendingUp />, title: "Increase Turnout", value: "40%", description: "Higher voter participation" },
-    { icon: <TrendingDown />, title: "Reduce Costs", value: "75%", description: "Lower operational expenses" },
-    { icon: <Speed />, title: "Instant Results", value: "<1min", description: "Real-time vote counting" },
-    { icon: <Language />, title: "Global Access", value: "24/7", description: "Vote from anywhere" },
-    { icon: <Analytics />, title: "Data Insights", value: "100%", description: "Complete analytics" },
-  ]
+  ];
 
   const stats = [
-    { value: "1M+", label: "Votes Cast", icon: <HowToVote /> },
-    { value: "500+", label: "Elections", icon: <AccountBalance /> },
-    { value: "99.9%", label: "Uptime", icon: <CloudDone /> },
-    { value: "50+", label: "Countries", icon: <Public /> },
-  ]
+    { value: "1M+", label: "Votes Cast", icon: "how_to_vote" },
+    { value: "500+", label: "Elections", icon: "account_balance" },
+    { value: "99.9%", label: "Uptime", icon: "cloud_done" },
+    { value: "50+", label: "Countries", icon: "public" },
+  ];
 
-  const handleGetStarted = () => {
-    navigate("/register")
-  }
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 },
+    },
+  };
 
-  const handleLearnMore = () => {
-    navigate("/")
-  }
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0 },
+  };
 
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        background: "linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%)",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      {/* Animated Background Elements */}
-      <Box
-        sx={{
-          position: "absolute",
-          inset: 0,
-          background: `
-            radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
-            radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
-            radial-gradient(circle at 40% 60%, rgba(16, 185, 129, 0.05) 0%, transparent 50%)
-          `,
-        }}
-      />
+    <div className="min-h-screen bg-surface text-on-surface relative overflow-hidden font-body selection:bg-primary/30">
+      {/* Background Decor */}
+      <div className="noise-overlay" />
+      <div className="radial-orb-tl" />
+      <div className="radial-orb-br" />
 
-      {/* Floating Orbs */}
-      <Box sx={{ position: "absolute", inset: 0, overflow: "hidden" }}>
-        {[...Array(6)].map((_, i) => (
-          <Box
-            key={i}
-            sx={{
-              position: "absolute",
-              width: { xs: 60, md: 120 },
-              height: { xs: 60, md: 120 },
-              borderRadius: "50%",
-              background: `linear-gradient(135deg, ${
-                ["#3b82f6", "#8b5cf6", "#10b981", "#f59e0b"][i % 4]
-              }20, transparent)`,
-              filter: "blur(30px)",
-              animation: `float ${8 + i * 2}s ease-in-out infinite`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              "@keyframes float": {
-                "0%, 100%": { transform: "translateY(0px) rotate(0deg)" },
-                "50%": { transform: "translateY(-15px) rotate(180deg)" },
-              },
-            }}
-          />
-        ))}
-      </Box>
-
-      <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1, py: { xs: 3, md: 6 } }}>
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10">
         {/* Hero Section */}
-        <Fade in={visible} timeout={1000}>
-          <Box sx={{ textAlign: "center", mb: { xs: 6, md: 8 } }}>
-            {/* Logo/Icon */}
-            <Box sx={{ mb: 3 }}>
-              <Box
-                sx={{
-                  width: { xs: 60, md: 80 },
-                  height: { xs: 60, md: 80 },
-                  mx: "auto",
-                  borderRadius: 3,
-                  background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  boxShadow: "0 20px 60px rgba(59, 130, 246, 0.3)",
-                  position: "relative",
-                  "&::before": {
-                    content: '""',
-                    position: "absolute",
-                    inset: -2,
-                    borderRadius: 3,
-                    background: "linear-gradient(135deg, #3b82f6, #8b5cf6, #10b981)",
-                    zIndex: -1,
-                    filter: "blur(8px)",
-                    opacity: 0.7,
-                  },
-                }}
-              >
-                <HowToVote sx={{ fontSize: { xs: 30, md: 40 }, color: "white" }} />
-              </Box>
-            </Box>
-
-            {/* Main Heading */}
-            <Typography
-              variant="h1"
-              sx={{
-                fontSize: { xs: "2rem", md: "3rem", lg: "3.5rem" },
-                fontWeight: 900,
-                background: "linear-gradient(135deg, #ffffff, #e2e8f0)",
-                backgroundClip: "text",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                mb: 2,
-                lineHeight: 1.1,
-              }}
-            >
-              The Future of
-              <br />
-              <Box
-                component="span"
-                sx={{
-                  background: "linear-gradient(135deg, #3b82f6, #8b5cf6, #10b981)",
-                  backgroundClip: "text",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                Democratic Voting
-              </Box>
-            </Typography>
-
-            {/* Subtitle */}
-            <Typography
-              variant="h6"
-              sx={{
-                color: "#94a3b8",
-                fontWeight: 400,
-                mb: 4,
-                maxWidth: 600,
-                mx: "auto",
-                fontSize: { xs: "1rem", md: "1.25rem" },
-                lineHeight: 1.4,
-              }}
-            >
-              Secure, transparent, and accessible elections powered by blockchain technology
-            </Typography>
-
-            {/* CTA Buttons */}
-            <Box sx={{ display: "flex", gap: 2, justifyContent: "center", flexWrap: "wrap", mb: 4 }}>
-              <Button
-                variant="contained"
-                size="large"
-                onClick={handleGetStarted}
-                startIcon={<Rocket />}
-                sx={{
-                  px: 4,
-                  py: 1.5,
-                  fontSize: "1rem",
-                  fontWeight: 700,
-                  borderRadius: 3,
-                  textTransform: "none",
-                  background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                  boxShadow: "0 15px 40px rgba(59, 130, 246, 0.4)",
-                  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-                  "&:hover": {
-                    transform: "translateY(-3px) scale(1.02)",
-                    boxShadow: "0 20px 50px rgba(59, 130, 246, 0.5)",
-                  },
-                }}
-              >
-                Start Voting Today
-              </Button>
-              <Button
-                variant="outlined"
-                size="large"
-                onClick={handleLearnMore}
-                startIcon={<ArrowForward />}
-                sx={{
-                  px: 4,
-                  py: 1.5,
-                  fontSize: "1rem",
-                  fontWeight: 700,
-                  borderRadius: 3,
-                  textTransform: "none",
-                  borderWidth: 2,
-                  borderColor: "#475569",
-                  color: "#e2e8f0",
-                  "&:hover": {
-                    borderWidth: 2,
-                    borderColor: "#3b82f6",
-                    backgroundColor: "rgba(59, 130, 246, 0.1)",
-                    transform: "translateY(-2px)",
-                  },
-                }}
-              >
-                Explore Platform
-              </Button>
-            </Box>
-
-            {/* Stats Row */}
-            <Grid container spacing={2} justifyContent="center" sx={{ maxWidth: 600, mx: "auto" }}>
-              {stats.map((stat, index) => (
-                <Grid item xs={6} md={3} key={index}>
-                  <Grow in={visible} timeout={1200 + index * 200}>
-                    <Box
-                      sx={{
-                        textAlign: "center",
-                        p: 2,
-                        borderRadius: 2,
-                        background: "rgba(255, 255, 255, 0.05)",
-                        backdropFilter: "blur(20px)",
-                        border: "1px solid rgba(255, 255, 255, 0.1)",
-                        transition: "all 0.3s ease",
-                        "&:hover": {
-                          transform: "translateY(-3px)",
-                          background: "rgba(255, 255, 255, 0.08)",
-                        },
-                      }}
-                    >
-                      <Box sx={{ color: "#3b82f6", mb: 1 }}>{stat.icon}</Box>
-                      <Typography variant="h5" sx={{ color: "white", fontWeight: 800, mb: 0.5 }}>
-                        {stat.value}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: "#94a3b8", fontSize: "0.875rem" }}>
-                        {stat.label}
-                      </Typography>
-                    </Box>
-                  </Grow>
-                </Grid>
-              ))}
-            </Grid>
-          </Box>
-        </Fade>
-
-        {/* Mission Statement */}
-        <Grow in={visible} timeout={1400}>
-          <Box sx={{ mb: { xs: 6, md: 8 } }}>
-            <Card
-              elevation={0}
-              sx={{
-                maxWidth: 800,
-                mx: "auto",
-                borderRadius: 4,
-                background: "rgba(255, 255, 255, 0.08)",
-                backdropFilter: "blur(40px)",
-                border: "1px solid rgba(255, 255, 255, 0.12)",
-                overflow: "hidden",
-                position: "relative",
-              }}
-            >
-              {/* Gradient Border */}
-              <Box
-                sx={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: 3,
-                  background: "linear-gradient(90deg, #3b82f6, #8b5cf6, #10b981, #f59e0b)",
-                }}
-              />
-
-              <CardContent sx={{ p: { xs: 4, md: 6 }, textAlign: "center" }}>
-                <Box
-                  sx={{
-                    width: 60,
-                    height: 60,
-                    mx: "auto",
-                    mb: 3,
-                    borderRadius: 3,
-                    background: "linear-gradient(135deg, #10b981, #059669)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    boxShadow: "0 15px 40px rgba(16, 185, 129, 0.3)",
-                  }}
-                >
-                  <EmojiEvents sx={{ fontSize: 30, color: "white" }} />
-                </Box>
-
-                <Typography
-                  variant="h4"
-                  sx={{
-                    color: "white",
-                    fontWeight: 800,
-                    mb: 3,
-                    fontSize: { xs: "1.75rem", md: "2rem" },
-                  }}
-                >
-                  Our Mission
-                </Typography>
-
-                <Typography
-                  variant="body1"
-                  sx={{
-                    color: "#cbd5e1",
-                    lineHeight: 1.6,
-                    maxWidth: 600,
-                    mx: "auto",
-                    fontSize: { xs: "1rem", md: "1.1rem" },
-                  }}
-                >
-                  To democratize access to voting by creating a secure, transparent, and user-friendly platform that
-                  increases civic participation, reduces electoral fraud, and modernizes democratic processes for the
-                  digital age.
-                </Typography>
-              </CardContent>
-            </Card>
-          </Box>
-        </Grow>
-
-        {/* Security & Technology Section */}
-        <Grow in={visible} timeout={2000}>
-          <Box sx={{ mb: { xs: 6, md: 8 } }}>
-            <Card
-              elevation={0}
-              sx={{
-                borderRadius: 4,
-                background: "rgba(255, 255, 255, 0.08)",
-                backdropFilter: "blur(40px)",
-                border: "1px solid rgba(255, 255, 255, 0.12)",
-                overflow: "hidden",
-              }}
-            >
-              {/* Header */}
-              <Box
-                sx={{
-                  background: "linear-gradient(135deg, #1e293b, #334155)",
-                  p: { xs: 3, md: 4 },
-                  textAlign: "center",
-                  position: "relative",
-                }}
-              >
-                <Box
-                  sx={{
-                    position: "absolute",
-                    inset: 0,
-                    background: `
-                      radial-gradient(circle at 30% 30%, rgba(59, 130, 246, 0.2) 0%, transparent 50%),
-                      radial-gradient(circle at 70% 70%, rgba(139, 92, 246, 0.2) 0%, transparent 50%)
-                    `,
-                  }}
-                />
-                <Box sx={{ position: "relative", zIndex: 1 }}>
-                  <Typography
-                    variant="h4"
-                    sx={{
-                      color: "white",
-                      fontWeight: 800,
-                      mb: 1,
-                      fontSize: { xs: "1.75rem", md: "2rem" },
-                    }}
-                  >
-                    Enterprise Security
-                  </Typography>
-                  <Typography variant="body1" sx={{ color: "#94a3b8", fontSize: { xs: "1rem", md: "1.1rem" } }}>
-                    Military-grade protection with cutting-edge technology
-                  </Typography>
-                </Box>
-              </Box>
-
-              <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-                <Grid container spacing={3} justifyContent="center">
-                  {securityFeatures.map((feature, index) => (
-                    <Grid item xs={12} sm={6} md={4} key={index}>
-                      <Box
-                        sx={{
-                          p: 2.5,
-                          borderRadius: 2,
-                          background: "rgba(255, 255, 255, 0.05)",
-                          border: "1px solid rgba(255, 255, 255, 0.1)",
-                          transition: "all 0.3s ease",
-                          textAlign: "center",
-                          "&:hover": {
-                            background: "rgba(255, 255, 255, 0.08)",
-                            transform: "translateY(-3px)",
-                          },
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            width: 40,
-                            height: 40,
-                            borderRadius: 2,
-                            background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            mx: "auto",
-                            mb: 1.5,
-                          }}
-                        >
-                          {feature.icon}
-                        </Box>
-                        <Typography variant="h6" sx={{ color: "white", fontWeight: 600, mb: 1, fontSize: "1rem" }}>
-                          {feature.label}
-                        </Typography>
-                        <Typography variant="body2" sx={{ color: "#94a3b8", fontSize: "0.875rem" }}>
-                          {feature.description}
-                        </Typography>
-                      </Box>
-                    </Grid>
-                  ))}
-                </Grid>
-              </CardContent>
-            </Card>
-          </Box>
-        </Grow>
-
-        {/* Values Section - Updated for 2 cards per row on large screens */}
-      <Box sx={{ mb: { xs: 6, md: 8 } }}>
-  <Box sx={{ textAlign: "center", mb: 6 }}>
-    <Chip
-      label="VALUES"
-      sx={{
-        mb: 2,
-        px: 2,
-        py: 0.5,
-        background: "linear-gradient(135deg, #10b981, #059669)",
-        color: "white",
-        fontWeight: 700,
-        fontSize: "0.75rem",
-        letterSpacing: 1,
-      }}
-    />
-    <Typography
-      variant="h3"
-      sx={{
-        color: "white",
-        fontWeight: 800,
-        mb: 2,
-        fontSize: { xs: "2rem", md: "2.5rem" },
-      }}
-    >
-      Our Core Values
-    </Typography>
-    <Typography
-      variant="body1"
-      sx={{
-        color: "#94a3b8",
-        maxWidth: 500,
-        mx: "auto",
-        fontSize: { xs: "1rem", md: "1.1rem" },
-      }}
-    >
-      The principles that guide everything we do
-    </Typography>
-  </Box>
-
-  {/* Force 2 cards per row using flexbox */}
-  <Box
-    sx={{
-      display: "flex",
-      flexWrap: "wrap",
-      gap: 3,
-      maxWidth: "950px", // Increased container width
-      mx: "auto",
-    }}
-  >
-    {values.map((value, index) => (
-      <Box
-        key={index}
-        sx={{
-          width: { xs: "100%", md: "calc(50% - 12px)" },
-          minWidth: { md: "420px" }, // Increased minimum width
-        }}
-      >
-        <Grow in={visible} timeout={2200 + index * 200}>
-          <Card
-            elevation={0}
-            sx={{
-              height: "100%",
-              borderRadius: 3,
-              background: "rgba(255, 255, 255, 0.06)",
-              backdropFilter: "blur(20px)",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
-              transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-              "&:hover": {
-                transform: "translateY(-6px)",
-                background: "rgba(255, 255, 255, 0.1)",
-                boxShadow: `0 20px 50px ${value.color}40`,
-              },
-            }}
-          >
-            <CardContent sx={{ p: 3, textAlign: "center", height: "100%" }}> {/* Increased padding */}
-              <Box
-                sx={{
-                  width: 45, // Increased icon size
-                  height: 45,
-                  borderRadius: 2,
-                  background: value.color,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  mx: "auto",
-                  mb: 2, // Increased margin
-                  boxShadow: `0 10px 30px ${value.color}40`,
-                }}
-              >
-                {value.icon}
-              </Box>
-
-              <Typography
-                variant="h6"
-                sx={{ 
-                  color: "white", 
-                  fontWeight: 700, 
-                  mb: 1.5, // Increased margin
-                  fontSize: "1.05rem" // Increased font size
-                }}
-              >
-                {value.title}
-              </Typography>
-
-              <Typography
-                variant="body2"
-                sx={{ 
-                  color: "#cbd5e1", 
-                  lineHeight: 1.4, // Increased line height
-                  mb: 2, // Increased margin
-                  fontSize: "0.9rem" // Increased font size
-                }}
-              >
-                {value.description}
-              </Typography>
-
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 1.5, // Increased gap
-                  pt: 1.5, // Increased padding
-                  borderTop: "1px solid rgba(255, 255, 255, 0.1)",
-                }}
-              >
-                <Typography
-                  variant="body2"
-                  sx={{ color: value.color, fontWeight: 700, fontSize: "0.9rem" }} // Increased font size
-                >
-                  {value.metric}
-                </Typography>
-                <Typography variant="body2" sx={{ color: "#94a3b8", fontSize: "0.8rem" }}> {/* Increased font size */}
-                  {value.label}
-                </Typography>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grow>
-      </Box>
-    ))}
-  </Box>
-</Box>
-        {/* Benefits Section */}
-        <Grow in={visible} timeout={2400}>
-          <Box sx={{ mb: { xs: 6, md: 8 } }}>
-            <Card
-              elevation={0}
-              sx={{
-                borderRadius: 4,
-                background: "rgba(255, 255, 255, 0.08)",
-                backdropFilter: "blur(40px)",
-                border: "1px solid rgba(255, 255, 255, 0.12)",
-                overflow: "hidden",
-              }}
-            >
-              <CardContent sx={{ p: { xs: 4, md: 6 } }}>
-                <Grid container spacing={4} alignItems="center">
-                  <Grid item xs={12} lg={6}>
-                    <Box sx={{ mb: 3, textAlign: { xs: "center", lg: "left" } }}>
-                      <Chip
-                        label="BENEFITS"
-                        sx={{
-                          mb: 2,
-                          px: 2,
-                          py: 0.5,
-                          background: "linear-gradient(135deg, #f59e0b, #d97706)",
-                          color: "white",
-                          fontWeight: 700,
-                          fontSize: "0.75rem",
-                          letterSpacing: 1,
-                        }}
-                      />
-                      <Typography
-                        variant="h4"
-                        sx={{
-                          color: "white",
-                          fontWeight: 800,
-                          mb: 2,
-                          fontSize: { xs: "1.75rem", md: "2rem" },
-                        }}
-                      >
-                        Why Choose E-Vote?
-                      </Typography>
-                      <Typography
-                        variant="body1"
-                        sx={{
-                          color: "#cbd5e1",
-                          lineHeight: 1.6,
-                          mb: 3,
-                          fontSize: { xs: "1rem", md: "1.1rem" },
-                        }}
-                      >
-                        Our platform delivers measurable improvements to the democratic process, benefiting voters,
-                        candidates, and election administrators alike.
-                      </Typography>
-                    </Box>
-
-                    <Box sx={{ textAlign: { xs: "center", lg: "left" } }}>
-                      <Button
-                        variant="contained"
-                        size="large"
-                        onClick={handleGetStarted}
-                        startIcon={<Lightbulb />}
-                        sx={{
-                          px: 4,
-                          py: 1.5,
-                          fontSize: "1rem",
-                          fontWeight: 700,
-                          borderRadius: 3,
-                          textTransform: "none",
-                          background: "linear-gradient(135deg, #f59e0b, #d97706)",
-                          boxShadow: "0 15px 40px rgba(245, 158, 11, 0.4)",
-                          "&:hover": {
-                            transform: "translateY(-3px) scale(1.02)",
-                            boxShadow: "0 20px 50px rgba(245, 158, 11, 0.5)",
-                          },
-                        }}
-                      >
-                        Experience the Difference
-                      </Button>
-                    </Box>
-                  </Grid>
-
-                  <Grid item xs={12} lg={6}>
-                    <Grid container spacing={2}>
-                      {benefits.map((benefit, index) => (
-                        <Grid item xs={12} sm={6} key={index}>
-                          <Box
-                            sx={{
-                              p: 2.5,
-                              borderRadius: 2,
-                              background: "rgba(255, 255, 255, 0.05)",
-                              border: "1px solid rgba(255, 255, 255, 0.1)",
-                              transition: "all 0.3s ease",
-                              textAlign: "center",
-                              "&:hover": {
-                                background: "rgba(255, 255, 255, 0.08)",
-                                transform: "translateY(-3px)",
-                              },
-                            }}
-                          >
-                            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", mb: 1.5 }}>
-                              <Box
-                                sx={{
-                                  width: 35,
-                                  height: 35,
-                                  borderRadius: 2,
-                                  background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  mr: 1.5,
-                                }}
-                              >
-                                {benefit.icon}
-                              </Box>
-                              <Typography variant="h5" sx={{ color: "#3b82f6", fontWeight: 800, fontSize: "1.5rem" }}>
-                                {benefit.value}
-                              </Typography>
-                            </Box>
-                            <Typography
-                              variant="h6"
-                              sx={{ color: "white", fontWeight: 600, mb: 0.5, fontSize: "1rem" }}
-                            >
-                              {benefit.title}
-                            </Typography>
-                            <Typography variant="body2" sx={{ color: "#94a3b8", fontSize: "0.875rem" }}>
-                              {benefit.description}
-                            </Typography>
-                          </Box>
-                        </Grid>
-                      ))}
-                    </Grid>
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-          </Box>
-        </Grow>
-
-        {/* Call to Action */}
-       <Grow in={visible} timeout={2600}>
-  <Card
-    elevation={0}
-    sx={{
-      borderRadius: 4,
-      background: "linear-gradient(135deg, #3b82f6, #8b5cf6, #10b981)",
-      position: "relative",
-      overflow: "hidden",
-      maxWidth: "850px", // Medium-sized width constraint
-      mx: "auto", // Center the card
-    }}
-  >
-    {/* Background Pattern */}
-    <Box
-      sx={{
-        position: "absolute",
-        inset: 0,
-        background: `
-          radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-          radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%)
-        `,
-      }}
-    />
-
-    <CardContent sx={{ p: { xs: 3.5, md: 5 }, textAlign: "center", position: "relative", zIndex: 1 }}> {/* Medium padding */}
-      <Box
-        sx={{
-          width: 55, // Medium icon container size
-          height: 55,
-          mx: "auto",
-          mb: 2.5, // Medium margin
-          borderRadius: 3,
-          background: "rgba(255, 255, 255, 0.2)",
-          backdropFilter: "blur(20px)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Handshake sx={{ fontSize: 28, color: "white" }} /> {/* Medium icon size */}
-      </Box>
-
-      <Typography
-        variant="h3"
-        sx={{
-          color: "white",
-          fontWeight: 800,
-          mb: 1.8, // Medium margin
-          fontSize: { xs: "1.85rem", md: "2.25rem" }, // Medium font size
-        }}
-      >
-        Ready to Transform Democracy?
-      </Typography>
-
-      <Typography
-        variant="body1"
-        sx={{
-          color: "rgba(255, 255, 255, 0.9)",
-          mb: 3.5, // Medium margin
-          maxWidth: 550, // Medium max width
-          mx: "auto",
-          fontSize: { xs: "0.975rem", md: "1.05rem" }, // Medium font size
-          lineHeight: 1.55, // Medium line height
-        }}
-      >
-        Join thousands of organizations worldwide who trust E-Vote for their democratic processes. Whether
-        you're a voter, candidate, or election administrator, we're here to serve you.
-      </Typography>
-
-      <Box sx={{ display: "flex", gap: 2.5, justifyContent: "center", flexWrap: "wrap", mb: 3.5 }}> {/* Medium gap and margin */}
-        <Button
-          variant="contained"
-          size="large"
-          onClick={handleGetStarted}
-          startIcon={<HowToVote />}
-          sx={{
-            px: 5, // Medium padding
-            py: 1.75,
-            fontSize: "1.05rem", // Medium font size
-            fontWeight: 700,
-            borderRadius: 3,
-            textTransform: "none",
-            background: "white",
-            color: "#3b82f6",
-            boxShadow: "0 15px 40px rgba(0, 0, 0, 0.2)",
-            "&:hover": {
-              transform: "translateY(-3px) scale(1.02)",
-              boxShadow: "0 20px 50px rgba(0, 0, 0, 0.3)",
-            },
-          }}
+        <motion.section
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-24"
         >
-          Start Your Journey
-        </Button>
+          <div className="w-20 h-20 mx-auto polished-resin rounded-[32px] flex items-center justify-center shadow-2xl mb-8 group hover:rotate-12 transition-transform duration-500">
+            <Icon name="how_to_vote" className="text-on-primary text-4xl" />
+          </div>
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-headline font-black italic tracking-tighter mb-6 bg-gradient-to-b from-on-surface to-on-surface-variant bg-clip-text text-transparent leading-none">
+            The Future of <br />
+            <span className="text-primary italic">Democratic Voting</span>
+          </h1>
+          <p className="max-w-2xl mx-auto text-on-surface-variant opacity-60 text-lg md:text-xl leading-relaxed mb-10">
+            Secure, transparent, and accessible elections powered by blockchain technology. Redefining democratic infrastructure for the digital age.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button
+              onClick={() => navigate("/register")}
+              className="polished-resin px-8 py-4 rounded-[20px] font-headline font-black italic tracking-tighter text-lg shadow-primary/20 hover:shadow-primary/40 transition-all flex items-center justify-center gap-2 group"
+            >
+              Start Voting Today
+              <Icon name="arrow_forward" className="group-hover:translate-x-1 transition-transform" />
+            </button>
+            <button
+              onClick={() => navigate("/")}
+              className="glass-surface px-8 py-4 rounded-[20px] font-headline font-black italic tracking-tighter text-lg border border-white/10 hover:bg-white/5 transition-all"
+            >
+              Explore Platform
+            </button>
+          </div>
+        </motion.section>
 
-        <Button
-          variant="outlined"
-          size="large"
-          onClick={() => navigate("/contact")}
-          startIcon={<Groups />}
-          sx={{
-            px: 5, // Medium padding
-            py: 1.75,
-            fontSize: "1.05rem", // Medium font size
-            fontWeight: 700,
-            borderRadius: 3,
-            textTransform: "none",
-            borderWidth: 2,
-            borderColor: "rgba(255, 255, 255, 0.8)",
-            color: "white",
-            "&:hover": {
-              borderWidth: 2,
-              borderColor: "white",
-              backgroundColor: "rgba(255, 255, 255, 0.1)",
-              transform: "translateY(-2px)",
-            },
-          }}
+        {/* Stats Grid */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-24"
         >
-          Contact Our Team
-        </Button>
-      </Box>
+          {stats.map((stat, index) => (
+            <motion.div
+              key={index}
+              variants={itemVariants}
+              className="ceramic-card p-6 md:p-8 rounded-[32px] md:rounded-[48px] border border-white/5 flex flex-col items-center text-center group hover:border-primary/40 transition-all duration-500"
+            >
+              <div className="w-12 h-12 rounded-[18px] bg-primary/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-inner">
+                <Icon name={stat.icon} className="text-primary text-2xl" />
+              </div>
+              <div className="text-3xl md:text-4xl font-headline font-black italic tracking-tighter mb-1 select-none">
+                {stat.value}
+              </div>
+              <div className="font-label text-xs font-black uppercase tracking-[0.2em] opacity-30">
+                {stat.label}
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
 
-      <Divider sx={{ my: 2.5, borderColor: "rgba(255, 255, 255, 0.2)" }} /> {/* Medium margin */}
+        {/* Mission Section */}
+        <motion.section
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          className="mb-24"
+        >
+          <div className="ceramic-card p-8 md:p-16 rounded-[48px] md:rounded-[64px] relative overflow-hidden group border border-white/5 shadow-2xl">
+            <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary via-secondary to-accent opacity-50" />
+            <div className="max-w-4xl mx-auto flex flex-col items-center text-center">
+              <div className="w-16 h-16 rounded-[24px] bg-success/10 flex items-center justify-center mb-8 shadow-inner">
+                <Icon name="emoji_events" className="text-success text-3xl" />
+              </div>
+              <h2 className="text-3xl md:text-5xl font-headline font-black italic tracking-tighter mb-6">Our Mission</h2>
+              <p className="text-xl md:text-2xl text-on-surface-variant opacity-70 leading-relaxed font-light italic">
+                "To democratize access to voting by creating a secure, transparent, and user-friendly platform that increases civic participation, reduces electoral fraud, and modernizes democratic processes for the digital age."
+              </p>
+            </div>
+          </div>
+        </motion.section>
 
-      <Typography variant="body2" sx={{ color: "rgba(255, 255, 255, 0.8)", fontSize: "0.875rem" }}> {/* Medium font size */}
-        🚀 Ready to modernize your elections? Let's build the future of democracy together.
-      </Typography>
-    </CardContent>
-  </Card>
-</Grow>
-      </Container>
-    </Box>
-  )
-}
+        {/* Features Section */}
+        <motion.section
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="mb-24"
+        >
+          <div className="flex flex-col items-center mb-16 text-center">
+            <div className="font-label text-[10px] font-black uppercase tracking-[0.4em] text-primary mb-4">The Infrastructure</div>
+            <h2 className="text-4xl md:text-6xl font-headline font-black italic tracking-tighter mb-4">Enterprise Architecture</h2>
+            <div className="h-1.5 w-24 bg-primary/30 rounded-full" />
+          </div>
 
-export default About
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            {keyFeatures.map((feature, index) => (
+              <motion.div
+                key={index}
+                variants={itemVariants}
+                className="ceramic-card p-8 md:p-10 rounded-[40px] md:rounded-[56px] border border-white/5 group hover:border-primary/40 transition-all duration-500 relative flex flex-col items-center text-center"
+              >
+                <div className="absolute top-8 right-8 text-[10px] font-black uppercase tracking-widest opacity-20 group-hover:opacity-40 transition-opacity">
+                  {feature.category}
+                </div>
+                <div className="w-20 h-20 rounded-[28px] bg-primary/10 flex items-center justify-center mb-10 shadow-inner group-hover:rotate-12 transition-all duration-500">
+                  <Icon name={feature.icon} className="text-primary text-4xl" />
+                </div>
+                <h3 className="text-2xl font-headline font-black italic tracking-tighter mb-4">{feature.title}</h3>
+                <p className="text-on-surface-variant opacity-60 leading-relaxed mb-6 font-medium">
+                  {feature.description}
+                </p>
+                <div className="mt-auto px-6 py-2 rounded-full bg-on-surface/5 font-label text-[10px] font-black uppercase tracking-[0.2em] opacity-40">
+                  {feature.stats}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* CTA Banner */}
+        <motion.section
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+        >
+          <div className="polished-resin p-8 md:p-16 rounded-[48px] md:rounded-[64px] border border-white/10 shadow-2xl relative overflow-hidden group">
+            <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
+            <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-8">
+              <div className="text-center lg:text-left">
+                <h2 className="text-4xl md:text-6xl font-headline font-black italic tracking-tighter text-on-primary mb-4 leading-tight">
+                  Ready to Shape <br /> the Future?
+                </h2>
+                <p className="text-on-primary/70 text-lg md:text-xl font-medium max-w-xl">
+                  Join the decentralized revolution and ensure your voice is heard through the most secure protocol in existence.
+                </p>
+              </div>
+              <button
+                onClick={() => navigate("/register")}
+                className="bg-on-primary text-primary px-10 py-5 rounded-[24px] font-headline font-black italic tracking-tighter text-xl shadow-2xl hover:scale-105 transition-all flex items-center gap-3 active:scale-95"
+              >
+                Launch Protocol
+                <Icon name="rocket_launch" />
+              </button>
+            </div>
+          </div>
+        </motion.section>
+      </div>
+
+      {/* Footer Decoration */}
+      <footer className="py-20 text-center opacity-20 relative z-10">
+        <div className="font-label text-[10px] font-black uppercase tracking-[0.5em]">
+          &copy; 2026 E-VOTE SPATIAL PROTOCOL
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default About;

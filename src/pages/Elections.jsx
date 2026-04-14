@@ -3,13 +3,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import axios from "axios"
-
-// Custom Icon component using Material Symbols
-const Icon = ({ name, className = "" }) => (
-  <span className={`material-symbols-outlined ${className}`} style={{ fontVariationSettings: "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>
-    {name}
-  </span>
-);
+import Icon from "../components/Icon"
 const Elections = () => {
   const [elections, setElections] = useState([])
   const [filteredElections, setFilteredElections] = useState([])
@@ -245,25 +239,25 @@ const Elections = () => {
     {
       label: "Total Elections",
       value: elections.length,
-      icon: <Assessment />,
+      icon: "assessment",
       gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
     },
     {
       label: "Active Now",
       value: elections.filter((e) => e.status === "active").length,
-      icon: <HowToVote />,
+      icon: "how_to_vote",
       gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
     },
     {
       label: "Upcoming",
       value: elections.filter((e) => e.status === "upcoming").length,
-      icon: <Schedule />,
+      icon: "schedule",
       gradient: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
     },
     {
       label: "Total Votes",
       value: elections.reduce((sum, e) => sum + e.totalVotes, 0).toLocaleString(),
-      icon: <TrendingUp />,
+      icon: "trending_up",
       gradient: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
     },
   ]
@@ -326,7 +320,7 @@ const Elections = () => {
            {stats.map((stat, idx) => (
              <div key={idx} className="ceramic-card p-4 rounded-3xl border border-white/5 flex flex-col items-center">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-2">
-                   <Icon name={stat.icon.type.name === 'HowToVote' ? 'how_to_vote' : stat.icon.type.name === 'Schedule' ? 'schedule' : stat.icon.type.name === 'TrendingUp' ? 'trending_up' : 'assessment'} className="text-primary text-xl" />
+                   <Icon name={stat.icon} className="text-primary text-xl" />
                 </div>
                 <div className="text-2xl font-headline font-black tracking-tighter">{stat.value}</div>
                 <div className="text-[10px] font-label uppercase tracking-widest opacity-40">{stat.label}</div>
@@ -384,7 +378,7 @@ const Elections = () => {
                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg ${
                       election.status === 'active' ? 'bg-primary/20 text-primary shadow-primary/20' : 'bg-on-surface/5 text-on-surface-variant opacity-40'
                     }`}>
-                      <Icon name={getStatusIcon(election.status).props.name || 'how_to_vote'} />
+                      <Icon name={election.status === 'active' ? 'how_to_vote' : election.status === 'upcoming' ? 'schedule' : 'check_circle'} />
                     </div>
                     <div className="text-right">
                        <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border ${

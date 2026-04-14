@@ -1,632 +1,233 @@
-import { useState, useEffect } from "react";
-import {
-  Typography,
-  Container,
-  Grid,
-  Card,
-  CardContent,
-  Button,
-  Box,
-  Paper,
-  TextField,
-  Fade,
-  Grow,
-  Snackbar,
-  Alert,
-  CircularProgress,
-  Chip,
-} from "@mui/material";
-import {
-  Email,
-  Phone,
-  LocationOn,
-  Schedule,
-  Send,
-  Support,
-  Business,
-  Help,
-  Security,
-  Language,
-  Groups,
-  Chat,
-  ContactSupport,
-  Public,
-  AccessTime,
-} from "@mui/icons-material";
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Icon from "./Icon";
 
 const ContactUs = () => {
-  const [showContent, setShowContent] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    company: "",
     subject: "",
     message: "",
-    inquiryType: "general",
   });
-  const [loading, setLoading] = useState(false);
-  const [snackbar, setSnackbar] = useState({
-    open: false,
-    message: "",
-    severity: "success",
-  });
-  const textFieldStyle = {
-    "& .MuiOutlinedInput-root": {
-      borderRadius: 3,
-      background: "rgba(255,255,255,0.8)",
-      "&:hover fieldset": {
-        borderColor: "#3b82f6",
-      },
-      "&.Mui-focused fieldset": {
-        borderColor: "#3b82f6",
-      },
-    },
-  };
-
-  useEffect(() => {
-    setShowContent(true);
-  }, []);
-
-  const handleInputChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      setSnackbar({
-        open: true,
-        message:
-          "Thank you for your message! We'll get back to you within 24 hours.",
-        severity: "success",
-      });
-
-      // Reset form
-      setFormData({
-        name: "",
-        email: "",
-        company: "",
-        subject: "",
-        message: "",
-        inquiryType: "general",
-      });
-    } catch (error) {
-      setSnackbar({
-        open: true,
-        message: "Failed to send message. Please try again.",
-        severity: "error",
-      });
-    } finally {
-      setLoading(false);
-    }
+    setIsSubmitting(true);
+    // Simulate API call
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setIsSubmitting(false);
+    setSubmitted(true);
+    setTimeout(() => setSubmitted(false), 5000);
+    setFormData({ name: "", email: "", subject: "", message: "" });
   };
 
   const contactMethods = [
     {
-      icon: <Email />,
+      icon: "mail",
       title: "Email Support",
-      description: "Get help via email",
-      contact: "ramansh8055@gmail.com",
-      action: "Send Email",
-      gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-      responseTime: "Within 4 hours",
+      contact: "support@evote.protocol",
+      label: "Response within 4h",
+      color: "text-primary",
     },
     {
-      icon: <Phone />,
+      icon: "call",
       title: "Phone Support",
-      description: "Speak with our team",
-      contact: "+91 8188875241",
-      action: "Call Now",
-      gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-      responseTime: "Immediate",
+      contact: "+1 (555) 012-3456",
+      label: "Available 24/7",
+      color: "text-secondary",
     },
     {
-      icon: <Chat />,
-      title: "Live Chat",
-      description: "Chat with support",
-      contact: "Available 24/7",
-      action: "Start Chat",
-      gradient: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
-      responseTime: "Real-time",
-    },
-    {
-      icon: <Help />,
-      title: "Help Center",
-      description: "Browse our knowledge base",
-      contact: "Self-service portal",
-      action: "Visit Center",
-      gradient: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
-      responseTime: "Instant",
+      icon: "chat",
+      title: "Live Protocol",
+      contact: "Discord / Telegram",
+      label: "Real-time sync",
+      color: "text-accent",
     },
   ];
 
   return (
-    <Box className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-400/10 to-pink-400/10 rounded-full blur-3xl animate-bounce"></div>
-      </div>
+    <div className="min-h-screen bg-surface text-on-surface relative overflow-hidden font-body selection:bg-primary/30">
+      {/* Background Decor */}
+      <div className="noise-overlay" />
+      <div className="radial-orb-tl" />
+      <div className="radial-orb-br" />
 
-      {/* Floating particles */}
-      <div className="absolute inset-0">
-        {[...Array(25)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-2 h-2 bg-blue-400/30 rounded-full animate-ping"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 3}s`,
-              animationDuration: `${2 + Math.random() * 3}s`,
-            }}
-          ></div>
-        ))}
-      </div>
-
-      <Container maxWidth="xl" className="relative z-10 py-8">
-        <Fade in={showContent} timeout={1000}>
-          <div>
-            {/* Hero Section */}
-            <Box className="text-center mb-16">
-              <Box className="flex justify-center mb-8">
-                <Box className="relative">
-                  <Box className="w-24 h-24 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center shadow-2xl">
-                    <ContactSupport className="text-white text-5xl" />
-                  </Box>
-                  <div className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-r from-green-400 to-blue-500 rounded-full animate-ping"></div>
-                </Box>
-              </Box>
-
-              <Typography
-                variant="h2"
-                className="font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-6"
-                sx={{ fontSize: { xs: "2.5rem", md: "3.5rem" } }}
-              >
-                Get in Touch
-              </Typography>
-
-              <Box className="flex justify-center mb-3">
-                <Typography
-                  variant="h5"
-                  className="text-gray-600 max-w-4xl mx-auto leading-relaxed mb-8"
-                  sx={{ fontSize: { xs: "1.2rem", md: "1.5rem" } }}
-                >
-                  Have questions about E-Vote? Need technical support? Want to
-                  discuss enterprise solutions? We're here to help you every
-                  step of the way.
-                </Typography>
-              </Box>
-            </Box>
-
-            {/* Contact Form and Office Locations */}
-            <Grid
-              container
-              spacing={6}
-              justifyContent="center"
-              className="mb-16"
-            >
-              {/* Contact Form */}
-              <Grid item xs={12} md={10} lg={10}>
-                <Grow in={showContent} timeout={1200}>
-                  <Paper
-                    elevation={24}
-                    sx={{
-                      borderRadius: 4,
-                      background: "rgba(255,255,255,0.95)",
-                      backdropFilter: "blur(20px)",
-                      border: "1px solid rgba(255,255,255,0.2)",
-                      p: 6,
-                      mx: "auto",
-                      width: "100%",
-                      maxWidth: "1000px",
-                    }}
-                  >
-                    <Typography
-                      variant="h4"
-                      className="font-bold text-gray-800 mb-6"
-                    >
-                      Send Us a Message
-                    </Typography>
-
-                    <Box component="form" onSubmit={handleSubmit}>
-                      <TextField
-                        name="name"
-                        label="Full Name"
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        required
-                        fullWidth
-                        variant="outlined"
-                        sx={{
-                          mt: 3,
-                          mb: 2,
-                          "& .MuiOutlinedInput-root": {
-                            borderRadius: 3,
-                            background: "rgba(255,255,255,0.8)",
-                            "&:hover fieldset": {
-                              borderColor: "#3b82f6",
-                            },
-                            "&.Mui-focused fieldset": {
-                              borderColor: "#3b82f6",
-                            },
-                          },
-                        }}
-                      />
-
-                      <TextField
-                        name="email"
-                        label="Email Address"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        required
-                        fullWidth
-                        variant="outlined"
-                        sx={{
-                          mb: 2,
-                          "& .MuiOutlinedInput-root": {
-                            borderRadius: 3,
-                            background: "rgba(255,255,255,0.8)",
-                            "&:hover fieldset": {
-                              borderColor: "#3b82f6",
-                            },
-                            "&.Mui-focused fieldset": {
-                              borderColor: "#3b82f6",
-                            },
-                          },
-                        }}
-                      />
-
-                      <TextField
-                        name="subject"
-                        label="Subject"
-                        value={formData.subject}
-                        onChange={handleInputChange}
-                        required
-                        fullWidth
-                        variant="outlined"
-                        sx={{
-                          mb: 2,
-                          "& .MuiOutlinedInput-root": {
-                            borderRadius: 3,
-                            background: "rgba(255,255,255,0.8)",
-                            "&:hover fieldset": {
-                              borderColor: "#3b82f6",
-                            },
-                            "&.Mui-focused fieldset": {
-                              borderColor: "#3b82f6",
-                            },
-                          },
-                        }}
-                      />
-
-                      <TextField
-                        name="message"
-                        label="Message"
-                        value={formData.message}
-                        onChange={handleInputChange}
-                        required
-                        fullWidth
-                        multiline
-                        rows={4}
-                        variant="outlined"
-                        sx={{
-                          mb: 2,
-                          "& .MuiOutlinedInput-root": {
-                            borderRadius: 3,
-                            background: "rgba(255,255,255,0.8)",
-                            "&:hover fieldset": {
-                              borderColor: "#3b82f6",
-                            },
-                            "&.Mui-focused fieldset": {
-                              borderColor: "#3b82f6",
-                            },
-                          },
-                        }}
-                      />
-
-                      <Box textAlign="center">
-                        <Button
-                          type="submit"
-                          variant="contained"
-                          size="large"
-                          disabled={loading}
-                          startIcon={
-                            loading ? (
-                              <CircularProgress size={20} color="inherit" />
-                            ) : (
-                              <Send />
-                            )
-                          }
-                          sx={{
-                            px: 5,
-                            py: 1.5,
-                            fontSize: "1rem",
-                            fontWeight: 700,
-                            borderRadius: 4,
-                            textTransform: "none",
-                            background:
-                              "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-                            boxShadow: "0 8px 32px rgba(59, 130, 246, 0.3)",
-                            transition: "all 0.3s ease",
-                            "&:hover": {
-                              background:
-                                "linear-gradient(135deg, #2563eb, #7c3aed)",
-                              transform: "translateY(-2px) scale(1.02)",
-                              boxShadow: "0 12px 40px rgba(59, 130, 246, 0.4)",
-                            },
-                            "&:disabled": {
-                              background:
-                                "linear-gradient(135deg, #9ca3af, #6b7280)",
-                              transform: "none",
-                            },
-                          }}
-                        >
-                          {loading ? "Sending Message..." : "Send Message"}
-                        </Button>
-                      </Box>
-                    </Box>
-                  </Paper>
-                </Grow>
-              </Grid>
-            </Grid>
-
-            {/* Contact Methods */}
-            <Box className="mb-16">
-              <Box className="text-center mb-12">
-                <Typography
-                  variant="h3"
-                  className="font-bold text-gray-800 mb-4"
-                >
-                  How Can We Help?
-                </Typography>
-                <Box className="flex justify-center">
-                  <Typography
-                    variant="h6"
-                    className="text-gray-600 max-w-3xl mx-auto"
-                  >
-                    Choose the best way to reach us based on your needs and
-                    urgency
-                  </Typography>
-                </Box>
-              </Box>
-
-              {/* Centered container with fixed card layout */}
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "flex-start", // Change from "center" to "flex-start"
-                  mx: "auto",
-                  maxWidth: "1200px",
-                  paddingLeft: "60px", // Add left padding to shift it right from the left edge
-                }}
-              >
-                <Grid
-                  container
-                  spacing={3} // Reduced spacing between cards
-                  sx={{
-                    justifyContent: "center", // Center the grid items
-                    maxWidth: "100%",
-                  }}
-                >
-                  {contactMethods.map((method, index) => (
-                    <Grid item xs={12} sm={6} md={3} key={index}>
-                      <Grow in={showContent} timeout={800 + index * 200}>
-                        <Card
-                          sx={{
-                            borderRadius: 4,
-                            background: "rgba(255,255,255,0.95)",
-                            backdropFilter: "blur(20px)",
-                            border: "1px solid rgba(255,255,255,0.2)",
-                            height: "320x", // Slightly reduced height
-                            width: "250px", // Reduced width to fit all cards in one row
-                            mx: "auto", // Center each card
-                            transition: "all 0.3s ease",
-                            "&:hover": {
-                              transform: "translateY(-8px) scale(1.02)",
-                              boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
-                            },
-                          }}
-                        >
-                          <CardContent
-                            sx={{
-                              p: 2.5, // Reduced padding
-                              textAlign: "center",
-                              height: "100%",
-                              display: "flex",
-                              flexDirection: "column",
-                              justifyContent: "space-between", // Distribute content evenly
-                            }}
-                          >
-                            <Box>
-                              <Box
-                                sx={{
-                                  width: 56, // Slightly smaller icon
-                                  height: 56,
-                                  borderRadius: 4,
-                                  background: method.gradient,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  color: "white",
-                                  mx: "auto",
-                                  mb: 2.5,
-                                  boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-                                }}
-                              >
-                                {method.icon}
-                              </Box>
-
-                              <Typography
-                                variant="h6"
-                                className="font-bold text-gray-800 mb-2"
-                                sx={{
-                                  minHeight: "32px", // Fixed height for title
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  fontSize: "1rem", // Slightly smaller font
-                                }}
-                              >
-                                {method.title}
-                              </Typography>
-
-                              <Typography
-                                variant="body2"
-                                className="text-gray-600 mb-3"
-                                sx={{
-                                  minHeight: "60px", // Fixed height for description
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  fontSize: "0.85rem", // Slightly smaller font
-                                }}
-                              >
-                                {method.description}
-                              </Typography>
-
-                              <Typography
-                                variant="body1"
-                                className="font-semibold text-gray-800 mb-2"
-                                sx={{
-                                  minHeight: "28px",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  fontSize: "0.9rem",
-                                }}
-                              >
-                                {method.title.includes("Email") ||
-                                method.title.includes("Phone") ? (
-                                  <a
-                                    href={
-                                      method.title.includes("Email")
-                                        ? `mailto:${method.contact}`
-                                        : `tel:${method.contact.replace(
-                                            /\s+/g,
-                                            ""
-                                          )}`
-                                    }
-                                    style={{
-                                      color: "#1d4ed8",
-                                      textDecoration: "none",
-                                    }}
-                                  >
-                                    {method.contact}
-                                  </a>
-                                ) : (
-                                  method.contact
-                                )}
-                              </Typography>
-
-                              <Box sx={{ mb: 2.5 }}>
-                                <Chip
-                                  label={method.responseTime}
-                                  size="small"
-                                  sx={{
-                                    background:
-                                      "linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1))",
-                                    color: "#3b82f6",
-                                    fontWeight: 600,
-                                    fontSize: "0.75rem",
-                                  }}
-                                />
-                              </Box>
-                            </Box>
-
-                            {method.title.includes("Email") ||
-                            method.title.includes("Phone") ? (
-                              <a
-                                href={
-                                  method.title.includes("Email")
-                                    ? `mailto:${method.contact}`
-                                    : `tel:${method.contact.replace(
-                                        /\s+/g,
-                                        ""
-                                      )}`
-                                }
-                                style={{ textDecoration: "none" }}
-                              >
-                                <Button
-                                  variant="contained"
-                                  fullWidth
-                                  sx={{
-                                    background: method.gradient,
-                                    fontWeight: 600,
-                                    borderRadius: 3,
-                                    py: 1.25,
-                                    fontSize: "0.9rem",
-                                    "&:hover": {
-                                      transform: "translateY(-2px)",
-                                      boxShadow: "0 8px 25px rgba(0,0,0,0.2)",
-                                    },
-                                  }}
-                                >
-                                  {method.action}
-                                </Button>
-                              </a>
-                            ) : (
-                              <Button
-                                variant="contained"
-                                fullWidth
-                                sx={{
-                                  background: method.gradient,
-                                  fontWeight: 600,
-                                  borderRadius: 3,
-                                  py: 1.25,
-                                  fontSize: "0.9rem",
-                                  "&:hover": {
-                                    transform: "translateY(-2px)",
-                                    boxShadow: "0 8px 25px rgba(0,0,0,0.2)",
-                                  },
-                                }}
-                              >
-                                {method.action}
-                              </Button>
-                            )}
-                          </CardContent>
-                        </Card>
-                      </Grow>
-                    </Grid>
-                  ))}
-                </Grid>
-              </Box>
-            </Box>
-          </div>
-        </Fade>
-      </Container>
-
-      {/* Snackbar */}
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={6000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert
-          onClose={() => setSnackbar({ ...snackbar, open: false })}
-          severity={snackbar.severity}
-          sx={{
-            width: "100%",
-            borderRadius: 3,
-            backdropFilter: "blur(20px)",
-            fontWeight: 600,
-          }}
+      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10">
+        {/* Header */}
+        <motion.header
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-16"
         >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </Box>
+          <div className="w-16 h-16 mx-auto polished-resin rounded-[24px] flex items-center justify-center shadow-2xl mb-6">
+            <Icon name="contact_support" className="text-on-primary text-3xl" />
+          </div>
+          <h1 className="text-4xl md:text-6xl font-headline font-black italic tracking-tighter mb-4 bg-gradient-to-b from-on-surface to-on-surface-variant bg-clip-text text-transparent">
+            Get in <span className="text-primary">Touch</span>
+          </h1>
+          <p className="max-w-xl mx-auto text-on-surface-variant opacity-60 text-lg">
+            Have questions about the protocol? Our core team is ready to assist you.
+          </p>
+        </motion.header>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-24">
+          {/* Contact Methods */}
+          <div className="lg:col-span-4 space-y-6 order-2 lg:order-1">
+            {contactMethods.map((method, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className="ceramic-card p-8 rounded-[40px] border border-white/5 group hover:border-primary/30 transition-all duration-500"
+              >
+                <div className="flex items-center gap-6">
+                  <div className="w-14 h-14 rounded-2xl bg-on-surface/5 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner">
+                    <Icon name={method.icon} className={`${method.color} text-2xl`} />
+                  </div>
+                  <div>
+                    <div className="font-label text-[10px] font-black uppercase tracking-widest opacity-30 mb-1">{method.title}</div>
+                    <div className="text-lg font-headline font-black italic tracking-tighter mb-1">{method.contact}</div>
+                    <div className="text-[10px] font-black uppercase text-primary tracking-widest">{method.label}</div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Form */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="lg:col-span-8 order-1 lg:order-2"
+          >
+            <div className="ceramic-card p-8 md:p-12 rounded-[56px] border border-white/10 shadow-2xl relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary opacity-30" />
+              
+              <AnimatePresence mode="wait">
+                {submitted ? (
+                  <motion.div
+                    key="success"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    className="flex flex-col items-center text-center py-20"
+                  >
+                    <div className="w-20 h-20 rounded-full bg-success/10 flex items-center justify-center mb-8 shadow-inner animate-bounce">
+                      <Icon name="check_circle" className="text-success text-5xl" />
+                    </div>
+                    <h2 className="text-3xl font-headline font-black italic tracking-tighter mb-4">Message Transmitted</h2>
+                    <p className="text-on-surface-variant opacity-60 text-lg">
+                      Your query has been securely hashed and sent to our team. <br /> Expect a response within our target response window.
+                    </p>
+                    <button
+                      onClick={() => setSubmitted(false)}
+                      className="mt-10 font-label text-xs font-black uppercase tracking-[0.3em] text-primary hover:opacity-70 transition-opacity"
+                    >
+                      Send Another Message
+                    </button>
+                  </motion.div>
+                ) : (
+                  <form key="form" onSubmit={handleSubmit} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <label className="font-label text-[10px] font-black uppercase tracking-[0.2em] opacity-40 ml-4">Full Identity</label>
+                        <input
+                          required
+                          type="text"
+                          placeholder="Your Name"
+                          className="w-full glass-surface border border-white/10 rounded-[20px] px-6 py-4 focus:outline-none focus:border-primary/50 transition-all font-body text-on-surface"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="font-label text-[10px] font-black uppercase tracking-[0.2em] opacity-40 ml-4">Endpoint Address</label>
+                        <input
+                          required
+                          type="email"
+                          placeholder="your@email.com"
+                          className="w-full glass-surface border border-white/10 rounded-[20px] px-6 py-4 focus:outline-none focus:border-primary/50 transition-all font-body text-on-surface"
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="font-label text-[10px] font-black uppercase tracking-[0.2em] opacity-40 ml-4">Transmission Subject</label>
+                      <input
+                        required
+                        type="text"
+                        placeholder="What is this about?"
+                        className="w-full glass-surface border border-white/10 rounded-[20px] px-6 py-4 focus:outline-none focus:border-primary/50 transition-all font-body text-on-surface"
+                        value={formData.subject}
+                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="font-label text-[10px] font-black uppercase tracking-[0.2em] opacity-40 ml-4">Detailed Payload</label>
+                      <textarea
+                        required
+                        rows={5}
+                        placeholder="Your message goes here..."
+                        className="w-full glass-surface border border-white/10 rounded-[24px] px-6 py-4 focus:outline-none focus:border-primary/50 transition-all font-body text-on-surface resize-none"
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full polished-resin py-5 rounded-[24px] font-headline font-black italic tracking-tighter text-xl shadow-primary/20 hover:shadow-primary/40 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <div className="w-5 h-5 border-2 border-on-primary/30 border-t-on-primary rounded-full animate-spin" />
+                          Transmitting...
+                        </>
+                      ) : (
+                        <>
+                          Send Message
+                          <Icon name="send" />
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Office Locations / Footer */}
+      <footer className="py-20 text-center relative z-10">
+        <div className="max-w-4xl mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 opacity-40 grayscale hover:grayscale-0 transition-all duration-1000">
+             <div className="flex flex-col items-center">
+               <Icon name="location_on" className="text-3xl mb-2" />
+               <div className="font-label text-[10px] font-black uppercase tracking-widest">Global Node Hub</div>
+             </div>
+             <div className="flex flex-col items-center">
+               <Icon name="public" className="text-3xl mb-2" />
+               <div className="font-label text-[10px] font-black uppercase tracking-widest">Distributed Core</div>
+             </div>
+             <div className="flex flex-col items-center">
+               <Icon name="encrypted" className="text-3xl mb-2" />
+               <div className="font-label text-[10px] font-black uppercase tracking-widest">Verified Origins</div>
+             </div>
+          </div>
+          <div className="mt-20 font-label text-[10px] font-black uppercase tracking-[0.5em] opacity-20">
+            &copy; 2026 E-VOTE SPATIAL PROTOCOL
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 };
 

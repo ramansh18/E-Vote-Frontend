@@ -1,44 +1,49 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
-
-// UI Components
-const Icon = ({ name, className = "" }) => <span className={`material-symbols-outlined ${className}`}>{name}</span>;
+import AdminLayout from "../../components/AdminLayout";
+import Icon from "../../components/Icon";
 
 const Button = ({ children, onClick, variant = "primary", className = "", icon, disabled = false }) => {
-  const baseStyles = "relative flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-300 overflow-hidden group active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed";
   const variants = {
-    primary: "polished-resin shadow-glow text-white hover:brightness-110",
-    secondary: "ceramic-card text-[var(--color-on-surface)] hover:bg-[var(--color-surface-container-high)]",
+    primary: "bg-primary text-on-primary font-headline font-extrabold uppercase tracking-tight specular-top shadow-lg shadow-primary/10 hover:brightness-110",
+    secondary: "bg-surface-container-high text-on-surface-variant font-label uppercase tracking-widest specular-top border border-white/5 hover:text-white hover:bg-surface-bright",
     emerald: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20",
-    rose: "bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20",
-    ghost: "text-[var(--color-on-surface-variant)] hover:bg-white/5"
+    secondary_tonal: "bg-secondary/10 text-secondary border border-secondary/20 hover:bg-secondary/20",
   };
 
   return (
-    <button onClick={onClick} disabled={disabled} className={`${baseStyles} ${variants[variant]} ${className}`}>
+    <button 
+      onClick={onClick} 
+      disabled={disabled} 
+      className={`relative flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-300 group active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
+    >
       {icon && <Icon name={icon} className="text-xl group-hover:rotate-12 transition-transform" />}
       {children}
     </button>
   );
 };
 
-const StatTile = ({ label, value, icon, color, delay }) => (
+const StatCard = ({ label, value, icon, delay, trend = "Pending Audit" }) => (
   <motion.div
-    initial={{ opacity: 0, y: 10 }}
-    animate={{ opacity: 1, y: 0 }}
+    initial={{ opacity: 0, scale: 0.95 }}
+    animate={{ opacity: 1, scale: 1 }}
     transition={{ delay }}
-    className="ceramic-card p-5 flex items-center gap-4 border-l-4 border-opacity-50"
-    style={{ borderColor: `var(--color-${color})` }}
+    className="bg-surface-container-low rounded-[24px] p-6 specular-top relative overflow-hidden group border border-white/5 hover:bg-surface-container-high transition-all duration-500 shadow-xl shadow-black/10"
   >
-    <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-[var(--color-${color})]/10 text-[var(--color-${color})]`}>
-      <Icon name={icon} />
+    <div className="relative z-10">
+      <p className="font-label uppercase text-[10px] tracking-[0.2em] text-on-surface-variant mb-1 opacity-70">{label}</p>
+      <h3 className="font-headline font-extrabold text-4xl text-white tracking-tighter">{value}</h3>
+      <p className="font-label text-[10px] text-primary mt-2 flex items-center gap-1 uppercase tracking-widest">
+        <Icon name="verified_user" className="text-xs" />
+        {trend}
+      </p>
     </div>
-    <div>
-      <span className="text-[10px] font-label uppercase tracking-widest opacity-40 block">{label}</span>
-      <h3 className="text-2xl font-headline tracking-tighter">{value}</h3>
+    <div className="absolute -right-4 -bottom-4 w-24 h-24 opacity-10 group-hover:opacity-25 transition-opacity duration-500 rotate-12">
+      <Icon name={icon} className="text-[100px] text-primary" />
     </div>
   </motion.div>
 );
@@ -46,7 +51,6 @@ const StatTile = ({ label, value, icon, color, delay }) => (
 const RequestApproval = () => {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [processingId, setProcessingId] = useState(null);
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
   const [notices, setNotices] = useState([]);
@@ -77,9 +81,9 @@ const RequestApproval = () => {
         approved: all.filter(r => r.status === "approved").length,
         rejected: all.filter(r => r.status === "rejected").length,
       });
-      setLoading(false);
     } catch (err) {
-      setError("Failed to sync candidacy data.");
+      addNotice("Candidacy registry sync failed.", "error");
+    } finally {
       setLoading(false);
     }
   };
@@ -96,34 +100,29 @@ const RequestApproval = () => {
       await axios.put(`${host}/api/candidate/${endpoint}/${id}`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      addNotice(`Candidacy ${action}d successfully.`, "success");
+      addNotice(`Candidacy identity ${action}d successfully.`, "success");
       fetchRequests();
     } catch (err) {
-      addNotice(`Protocol error during ${action}.`, "error");
+      addNotice(`Protocol violation during ${action}.`, "error");
     } finally {
       setProcessingId(null);
     }
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-[var(--color-surface)] flex flex-col items-center justify-center p-8 relative">
-      <div className="noise-overlay" />
-      <div className="radial-orb-tl opacity-20" />
-      <motion.div animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }}>
-        <Icon name="progress_activity" className="text-4xl text-[var(--color-primary)] opacity-50" />
-      </motion.div>
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <motion.div 
+        animate={{ rotate: 360 }}
+        transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+        className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent"
+      />
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[var(--color-surface)] relative overflow-hidden font-body text-[var(--color-on-surface)]">
-      <div className="noise-overlay pointer-events-none" />
-      <div className="radial-orb-tl opacity-40" />
-      <div className="radial-orb-br opacity-40" />
-      <div className="particle-field h-screen" />
-
+    <AdminLayout title="Candidacy Review">
       {/* Notifications */}
-      <div className="fixed top-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 items-center pointer-events-none">
+      <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 items-center pointer-events-none w-full max-w-md px-4">
         <AnimatePresence>
           {notices.map(notice => (
             <motion.div
@@ -131,120 +130,107 @@ const RequestApproval = () => {
               initial={{ y: -20, opacity: 0, scale: 0.9 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className={`px-6 py-3 rounded-2xl glass shadow-2xl flex items-center gap-3 border ${notice.type === 'error' ? 'border-rose-500/30' : 'border-emerald-500/30'}`}
+              className={`w-full px-6 py-4 rounded-2xl backdrop-blur-xl shadow-2xl flex items-center gap-3 border ${notice.type === 'error' ? 'bg-secondary/10 border-secondary/30' : 'bg-primary/10 border-primary/30'}`}
             >
-              <Icon name={notice.type === 'error' ? 'report' : 'verified'} className={notice.type === 'error' ? 'text-rose-400' : 'text-emerald-400'} />
-              <span className="font-medium">{notice.message}</span>
+              <Icon name={notice.type === 'error' ? 'report' : 'verified'} className={notice.type === 'error' ? 'text-secondary' : 'text-primary'} />
+              <span className="font-label uppercase text-[10px] tracking-widest text-white">{notice.message}</span>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-12 relative z-10">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
-          <div className="flex flex-col gap-2">
-             <button 
-              onClick={() => navigate("/admin/dashboard")}
-              className="flex items-center gap-2 text-xs font-label uppercase tracking-widest text-[var(--color-on-surface-variant)] hover:text-[var(--color-primary)] transition-colors group mb-2 w-fit"
-            >
-              <Icon name="arrow_back" className="text-sm group-hover:-translate-x-1 transition-transform" />
-              Retreat to Nexus
-            </button>
-            <h1 className="text-5xl font-headline tracking-tighter">
-              Candidacy <span className="text-[var(--color-primary)] font-medium">Review</span>
-            </h1>
-            <p className="opacity-60 font-body">Authorize or decline protocol participants for upcoming consensus cycles.</p>
-          </div>
-          <Button onClick={fetchRequests} variant="secondary" icon="refresh">Sync Registry</Button>
+      <div className="flex flex-col gap-8">
+        {/* Controls Row */}
+        <div className="flex items-center justify-end">
+          <Button onClick={fetchRequests} variant="secondary" icon="refresh">Sync Requests</Button>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          <StatTile label="Awaiting Review" value={stats.pending} icon="pending" color="primary" delay={0.1} />
-          <StatTile label="Authorized Nodes" value={stats.approved} icon="check_circle" color="primary" delay={0.2} />
-          <StatTile label="Declined Fragments" value={stats.rejected} icon="cancel" color="primary" delay={0.3} />
-          <StatTile label="Throughput" value={stats.total} icon="analytics" color="primary" delay={0.4} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StatCard label="Pending" value={stats.pending} icon="pending" delay={0.1} />
+          <StatCard label="Approved" value={stats.approved} icon="check_circle" delay={0.2} trend="Verified" />
+          <StatCard label="Rejected" value={stats.rejected} icon="cancel" delay={0.3} trend="Declined" />
+          <StatCard label="Total Requests" value={stats.total} icon="analytics" delay={0.4} trend="Processed" />
         </div>
 
         {/* Request Table */}
-        <div className="ceramic-card overflow-hidden">
+        <motion.div 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-surface-container-low rounded-[32px] overflow-hidden border border-white/5 shadow-2xl shadow-black/40 specular-top"
+        >
           {requests.length === 0 ? (
-            <div className="p-20 text-center flex flex-col items-center">
-              <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6 opacity-20">
-                <Icon name="inbox_customize" className="text-5xl" />
+            <div className="p-24 text-center flex flex-col items-center">
+              <div className="w-24 h-24 rounded-3xl bg-white/5 flex items-center justify-center mb-6 opacity-30 shadow-inner">
+                <Icon name="inbox_customize" className="text-6xl" />
               </div>
-              <h3 className="text-2xl font-headline opacity-40">Static Registry</h3>
-              <p className="text-[var(--color-on-surface-variant)] opacity-30 mt-2 font-body">No pending candidacy broadcasts detected.</p>
+              <h3 className="text-2xl font-headline font-extrabold text-white mb-4">No Pending Requests</h3>
+              <p className="max-w-md mx-auto text-on-surface-variant opacity-60 leading-relaxed font-body italic">
+                There are no pending candidate approval requests at this time.
+              </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse">
                 <thead>
-                  <tr className="bg-white/5 text-left">
-                    <th className="px-8 py-5 text-[10px] font-label uppercase tracking-widest opacity-40">Participant Identity</th>
-                    <th className="px-8 py-5 text-[10px] font-label uppercase tracking-widest opacity-40">Entity / Party</th>
-                    <th className="px-8 py-5 text-[10px] font-label uppercase tracking-widest opacity-40">Consensus Cycle</th>
-                    <th className="px-8 py-5 text-[10px] font-label uppercase tracking-widest opacity-40">Wallet Fragment</th>
-                    <th className="px-8 py-5 text-[10px] font-label uppercase tracking-widest opacity-40 text-center">Protocol Action</th>
+                  <tr className="bg-surface-container/50 text-left border-b border-white/5">
+                    <th className="px-8 py-6 text-[10px] font-label uppercase tracking-[0.2em] text-on-surface-variant opacity-50">Candidate Name</th>
+                    <th className="px-8 py-6 text-[10px] font-label uppercase tracking-[0.2em] text-on-surface-variant opacity-50">Party</th>
+                    <th className="px-8 py-6 text-[10px] font-label uppercase tracking-[0.2em] text-on-surface-variant opacity-50">Election Title</th>
+                    <th className="px-8 py-6 text-[10px] font-label uppercase tracking-[0.2em] text-on-surface-variant opacity-50 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-white/5 font-body">
                   {requests.map((request, idx) => (
                     <motion.tr 
                       key={request._id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: idx * 0.05 }}
                       className="group hover:bg-white/5 transition-colors"
                     >
                       <td className="px-8 py-6">
-                        <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-xl polished-resin shadow-glow flex items-center justify-center text-white font-bold">
+                        <div className="flex items-center gap-5">
+                          <div className="w-10 h-10 rounded-xl bg-primary text-on-primary font-black flex items-center justify-center text-sm specular-top shadow-lg">
                             {request.userId?.name?.charAt(0) || "U"}
                           </div>
                           <div>
-                            <span className="block font-medium">{request.userId?.name || "Unknown Fragment"}</span>
-                            <span className="text-[10px] opacity-40 font-mono">{request._id.slice(-8)}</span>
+                            <span className="block font-headline font-bold text-lg text-white leading-tight">{request.userId?.name || "Unknown Candidate"}</span>
+                            <span className="text-[10px] font-label uppercase tracking-widest opacity-40 mt-1 block">ID: {request._id.slice(-8)}</span>
                           </div>
                         </div>
                       </td>
                       <td className="px-8 py-6">
-                        <div className="flex items-center gap-2">
-                          <Icon name="account_tree" className="text-sm opacity-30" />
-                          <span className="text-sm">{request.party || "Independent"}</span>
+                        <div className="flex items-center gap-3">
+                          <Icon name="account_tree" className="text-primary text-sm opacity-50" />
+                          <span className="text-sm font-bold text-white uppercase tracking-wider">{request.party || "Independent Node"}</span>
                         </div>
                       </td>
                       <td className="px-8 py-6">
-                        <div className="flex items-center gap-2">
-                          <Icon name="event" className="text-sm opacity-30 text-[var(--color-primary)]" />
-                          <span className="text-sm">{request.electionId?.title || "Cycle Unknown"}</span>
+                        <div className="flex items-center gap-3">
+                          <Icon name="event" className="text-secondary text-sm opacity-50" />
+                          <span className="text-sm font-medium text-on-surface-variant">{request.electionId?.title || "Cycle Unknown"}</span>
                         </div>
                       </td>
-                      <td className="px-8 py-6">
-                        <span className="text-[10px] font-mono opacity-30 group-hover:opacity-100 transition-opacity">
-                          {request.walletAddress?.slice(0, 16) || "Cipher Error"}...
-                        </span>
-                      </td>
-                      <td className="px-8 py-6">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className="px-8 py-6 text-right">
+                        <div className="flex items-center justify-end gap-3">
                           <Button 
                             variant="emerald" 
                             icon={processingId === request._id ? "sync" : "verified_user"} 
                             disabled={processingId === request._id}
                             onClick={() => handleDecision(request._id, 'approve')}
-                            className="px-4 py-2"
+                            className="px-6 py-2.5"
                           >
-                           <span className="text-xs font-label uppercase tracking-widest font-bold">Authorize</span>
+                           <span className="text-[10px] font-label uppercase tracking-widest font-black">Authorize</span>
                           </Button>
                           <Button 
-                            variant="rose" 
+                            variant="secondary_tonal" 
                             icon={processingId === request._id ? "sync" : "gpp_bad"} 
                             disabled={processingId === request._id}
                             onClick={() => handleDecision(request._id, 'reject')}
-                            className="px-4 py-2"
+                            className="px-6 py-2.5"
                           >
-                            <span className="text-xs font-label uppercase tracking-widest font-bold">Decline</span>
+                            <span className="text-[10px] font-label uppercase tracking-widest font-black">Decline</span>
                           </Button>
                         </div>
                       </td>
@@ -254,16 +240,9 @@ const RequestApproval = () => {
               </table>
             </div>
           )}
-        </div>
-        
-        {/* Footer info */}
-        <div className="mt-12 text-center">
-           <p className="text-[10px] font-label uppercase tracking-[0.4em] opacity-20 italic">
-             Review protocol v4.2 · Secure Consensus Layer
-           </p>
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </AdminLayout>
   );
 };
 

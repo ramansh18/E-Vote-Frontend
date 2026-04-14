@@ -14,12 +14,7 @@ import Confetti from "react-confetti";
 import { useWindowSize } from "react-use";
 import { motion, AnimatePresence } from "framer-motion";
 
-// Custom Icon component using Material Symbols
-const Icon = ({ name, className = "" }) => (
-  <span className={`material-symbols-outlined ${className}`} style={{ fontVariationSettings: "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>
-    {name}
-  </span>
-);
+import Icon from "../components/Icon";
 
 const COLORS = [
   "#667eea",
@@ -148,19 +143,19 @@ const ResultPage = () => {
     {
       label: "Total Votes",
       value: totalVotes.toLocaleString(),
-      icon: <HowToVote />,
+      icon: "how_to_vote",
       gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
     },
     {
       label: "Candidates",
       value: candidates.length,
-      icon: <People />,
+      icon: "groups",
       gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
     },
     {
       label: "Election Status",
       value: election?.status === "completed" ? "Completed" : "Ongoing",
-      icon: <Assessment />,
+      icon: "assessment",
       gradient: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
     },
   ];
@@ -213,7 +208,7 @@ const ResultPage = () => {
           <h1 className="text-5xl md:text-7xl font-headline font-black italic tracking-tighter mb-4 bg-gradient-to-b from-on-surface to-on-surface-variant bg-clip-text text-transparent">
             Election <span className="text-primary italic">Outcomes</span>
           </h1>
-          <h2 className="text-2xl font-headline font-bold tracking-tight text-on-surface-variant opacity-80 mb-6">
+          <h2 className="text-2xl font-headline font-bold tracking-tight text-on-surface-variant opacity-80 mb-6 uppercase">
             {election?.title || "Mandate Certification"}
           </h2>
           <p className="max-w-2xl text-on-surface-variant opacity-60 text-lg leading-relaxed">
@@ -223,129 +218,33 @@ const ResultPage = () => {
           </p>
         </header>
 
+        {/* Election Status Banner */}
+        <div className="mb-12 animate-fade-in">
+           <div className={`polished-resin p-6 rounded-[32px] flex items-center justify-center gap-4 border border-white/10 ${
+             election?.status === 'completed' ? 'shadow-green-500/20' : 'shadow-primary/20'
+           }`}>
+             <Icon name={election?.status === 'completed' ? 'verified' : 'timeline'} className="text-on-primary text-3xl" />
+             <div className="text-left">
+               <div className="text-[10px] font-black uppercase tracking-[0.2em] text-on-primary/60">Protocol Status</div>
+               <div className="text-xl font-headline font-black italic tracking-tighter text-on-primary">
+                 {election?.status === 'completed' ? 'FINAL RESULTS SEALED' : 'LIVE AGGREGATION ACTIVE'}
+               </div>
+             </div>
+           </div>
+        </div>
+
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20 animate-fade-in delay-200">
           {stats.map((stat, index) => (
-            <div key={index} className="ceramic-card p-8 rounded-[40px] border border-white/5 flex flex-col items-center text-center group hover:border-primary/30 transition-all duration-500">
-              <div className="w-12 h-12 rounded-2xl bg-on-surface/5 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <span className="material-symbols-outlined text-primary">{stat.icon.type.name.toLowerCase()}</span>
+            <div key={index} className="ceramic-card p-10 rounded-[48px] border border-white/5 flex flex-col items-center text-center group hover:border-primary/40 transition-all duration-500 hover:-translate-y-2">
+              <div className="w-16 h-16 rounded-[24px] bg-primary/10 flex items-center justify-center mb-8 group-hover:scale-110 transition-transform shadow-inner">
+                <Icon name={stat.icon} className="text-primary text-3xl" />
               </div>
-              <div className="text-4xl font-headline font-black italic tracking-tighter mb-2">{stat.value}</div>
-              <div className="font-label text-xs font-black uppercase tracking-[0.2em] opacity-30">{stat.label}</div>
+              <div className="text-5xl font-headline font-black italic tracking-tighter mb-3 bg-gradient-to-b from-white to-white/40 bg-clip-text text-transparent">{stat.value}</div>
+              <div className="font-label text-xs font-black uppercase tracking-[0.3em] opacity-30">{stat.label}</div>
             </div>
           ))}
         </div>
-
-              {/* Stats Section */}
-              <Box className="mb-8">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {stats.map((stat, index) => (
-                    <Grow in timeout={600 + index * 200} key={index}>
-                      <Paper
-                        elevation={24}
-                        sx={{
-                          borderRadius: 4,
-                          background: "rgba(255,255,255,0.95)",
-                          backdropFilter: "blur(20px)",
-                          border: "1px solid rgba(255,255,255,0.2)",
-                          overflow: "hidden",
-                          transition: "all 0.3s ease",
-                          "&:hover": {
-                            transform: "translateY(-8px) scale(1.02)",
-                            boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
-                          },
-                        }}
-                      >
-                        <CardContent sx={{ p: 3, textAlign: "center" }}>
-                          <Box
-                            sx={{
-                              width: 48,
-                              height: 48,
-                              borderRadius: 3,
-                              background: stat.gradient,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              color: "white",
-                              mx: "auto",
-                              mb: 2,
-                              boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
-                            }}
-                          >
-                            {stat.icon}
-                          </Box>
-                          <Typography
-                            variant="h4"
-                            className="font-bold text-gray-800 mb-1"
-                          >
-                            {stat.value}
-                          </Typography>
-                          <Typography variant="body1" className="text-gray-600">
-                            {stat.label}
-                          </Typography>
-                        </CardContent>
-                      </Paper>
-                    </Grow>
-                  ))}
-                </div>
-              </Box>
-
-              {/* Election Status Card */}
-              <Box className="mb-8">
-                <Fade in timeout={800}>
-                  <Paper
-                    elevation={24}
-                    sx={{
-                      borderRadius: 4,
-                      background: "rgba(255,255,255,0.95)",
-                      backdropFilter: "blur(20px)",
-                      border: "1px solid rgba(255,255,255,0.2)",
-                      overflow: "hidden",
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        height: 4,
-                        background:
-                          election?.status === "completed"
-                            ? "linear-gradient(90deg, #10b981, #059669)"
-                            : "linear-gradient(90deg, #f59e0b, #d97706)",
-                      }}
-                    />
-                    <CardContent sx={{ p: 4, textAlign: "center" }}>
-                      <Box className="flex items-center justify-center gap-3 mb-3">
-                        {election?.status === "completed" ? (
-                          <CheckCircle
-                            sx={{ color: "#10b981", fontSize: 32 }}
-                          />
-                        ) : (
-                          <Timeline sx={{ color: "#f59e0b", fontSize: 32 }} />
-                        )}
-                        <Typography
-                          variant="h5"
-                          className="font-bold text-gray-800"
-                        >
-                          {election?.status === "completed"
-                            ? "Election Completed"
-                            : "Election Ongoing"}
-                        </Typography>
-                      </Box>
-                      <Typography
-                        variant="h6"
-                        className={`font-semibold ${
-                          election?.status === "completed"
-                            ? "text-green-600"
-                            : "text-amber-600"
-                        }`}
-                      >
-                        {election?.status === "completed"
-                          ? "🎉 Final Results Available"
-                          : "📊 Live Results - Updates in Real Time"}
-                      </Typography>
-                    </CardContent>
-                  </Paper>
-                </Fade>
-              </Box>
 
         {/* Chart Section */}
         <section className="mb-20 animate-fade-in delay-300">
